@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iván Haidar — Portfolio Digital</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @keyframes scan {
+            0% { transform: translateY(-10%); opacity: 0.1; }
+            50% { opacity: 0.6; }
+            100% { transform: translateY(1100%); opacity: 0.1; }
+        }
+        .animate-scan {
+            animation: scan 4s linear infinite;
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeIn {
+          from { opacity: 0; transform: scale(0.98); }
+          to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translateY(12px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        /* Animación fantasma para la foto principal de identidad */
+        @keyframes ethereal-float {
+            0%, 100% { transform: translateY(0px) scale(1); filter: drop-shadow(0 5px 15px rgba(20, 184, 166, 0.15)); }
+            50% { transform: translateY(-12px) scale(1.02); filter: drop-shadow(0 25px 40px rgba(20, 184, 166, 0.35)); }
+        }
+        .animate-ethereal {
+            animation: ethereal-float 10s ease-in-out infinite;
+        }
+
+        /* Ocultar barra de scroll para navegación limpia */
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        body {
+            background-color: #0a0a0a;
+        }
+    </style>
+</head>
+<body class="bg-neutral-950 text-neutral-100 selection:bg-teal-500/30 overflow-x-hidden">
+
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // Iconos SVG inline
+        const AwardIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+        );
+
+        const ExternalLinkIcon = ({ className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`h-3.5 w-3.5 ${className || ''}`}><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" x2="21" y1="14" y2="3"/></svg>
+        );
+
+        const VideoIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+        );
+
+        const ArrowRightIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        );
+
+        const XIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-5 w-5"><path d="M18 6 6 18"/><path d="m6 6 12 18"/></svg>
+        );
+
+        const ActivityIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        );
+
+        const InstagramIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+        );
+
+        const MailIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        );
+
+        const CheckIcon = () => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-teal-400"><polyline points="20 6 9 17 4 12"/></svg>
+        );
+
+        const contentData = {
+          es: {
+            hero: {
+              subtitle: "Coreógrafo, Performer, Artista Digital y del Cuerpo",
+              tagline: "Coreógrafo, Performer, Artista Digital y del Cuerpo.",
+              explore: "Explorar Obras"
+            },
+            statement: {
+              title: "Declaración / Statement",
+              stage1: "Le pedí a la IA que redactara un STATEMENT con la info que tiene de mi y esto fue lo que puso:",
+              stage2: "En un mundo que se fragmenta bajo el peso de su propia urgencia, elijo detenerme. Soy artesano de lo invisible y de lo aparente, alguien que prefiere la demora del cuerpo al ritmo de la máquina. Hago arte para construir refugios donde la poesía pueda respirar entre tanto ruido. Mi confianza está puesta en el peso de la materia, en la fragilidad de la piel y en la potencia micropolítica de los vínculos. Para mí, crear es un proceso de reparación: tomar los restos, los archivos y los cuerpos en crisis para recomponer, a mano y con cuidado, una nueva forma de estar juntos. Ante la violencia de lo efímero, opongo la persistencia del gesto humano.",
+              stage3: "Me resulta más justo definir mi obra desde su propia contradicción. Es en las capas de realidades y ficciones donde se define un sentido: algo tristemente gracioso y viceversa; seguramente ambas cosas a la vez. Mi trabajo es serio, pero no puedo evitar reírme de lo estúpido que puede llegar a ser. Y como elijo las imágenes que se revelan en el silencio, comparto este reel; estoy seguro de que habla mejor de mí que la IA, y que yo mismo también.",
+              btnNext: "Siguiente",
+              btnReel: "Ver Reel"
+            },
+            sections: {
+              works: "Obras & Proyectos",
+              bio: "Bio / CV",
+              haikus: "Haikus Digitales",
+              labs: "Laboratorios",
+              practica: "Práctica",
+              contact: "Contacto"
+            },
+            projects: [
+              {
+                id: "parece-ser",
+                title: "PARECE SER",
+                category: "Performance / Audiovisual / Instalación",
+                description: "El autor aparece como performer para dejar de ser tácito y ponerse como protagonista de su propio relato. Sobre su cabeza aparecen scrolleados los pensamientos flotantes que se deslizan en la pared, donde todo sucede. La obra sobre un muro. Y un incansable golpe activado con el puño del autor sobre la mesa y replicado por una loopera, resuena desde el comienzo para dar inicio a la repetición. Este será el latido artesanal de una máquina que respira.\n\nParece ser trabaja con los recursos técnicos que Iván Haidar utiliza en sus proyectos para espejarse y poder estar sentado delante de sí mismo, creando la ilusión por un instante de que no hay nada más real que creer en lo que vemos, aún cuando sabemos que no es cierto. Propone sentarse en una platea a ver una obra y que la ficción sea el propio público, detenidos ordenadamente durante un tiempo, frente a lo que probablemente sea el reflejo de sus propios pensamientos.",
+                festivals: ["Festival Estival de San Martín de los Andes, AR", "Plataforma Liquens, Curitiba, BR", "Dialog, Artlab, AR"],
+                press: [
+                  { title: "Topologías de un cuerpo extendido - Loïe", url: "https://loie.com.ar/en/articulos/criticas/topologias-de-un-cuerpo-extendido/" },
+                  { title: "Respuestas que dan los años, no la IA - Llegás", url: "https://revistallegas.com.ar/seccion/Danza/nota/770/respuestas-que-dan-los-anos-no-la-ia" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "no-estoy-solo",
+                title: "NO ESTOY SOLO",
+                category: "Performance / Danza",
+                description: "Es una perspectiva sobre las relaciones. Propone una frontera entre dos y uno, entre compañía y soledad, entre presencia y ausencia. Se sitúa en un mundo donde las conexiones no son meramente físicas y reflexiona sobre lo que percibimos en diferentes encuentros. El cuerpo es el eje de la obra: la carne, los huesos, el corazón, la respiración, la piel, las emociones, el alma. Es el vestigio, la ausencia del otro, el recuerdo de lo que queda.",
+                festivals: ["Premio Teatro del Mundo", "Festival internacional de Curitiba, BR", "Pliegues y Despliegues - Bogotá, COL", "Co-producción FIBA 2023, AR", "Cerrado Abierto - Campo Grande, BR", "MID Sao Paulo, BR", "Junta Festival - Teresina, BR", "EGA, Encuentro de Gestorxs Artistas, AR", "Fiesta de Teatro CABA 2025, AR"],
+                press: [
+                  { title: "O quanto um só cuerpo consegue comunicar - jornal a cena", url: "https://jornalacena.com.br/no-estoy-solo-o-quanto-um-so-corpo-consegue-comunicar/" },
+                  { title: "El gran ilusionista - El Día", url: "https://www.eldia.com/nota/2023-3-14-5-4-32-ivan-haidar-el-gran-ilusionista-espectaculos" },
+                  { title: "La escena del posthumanismo - Revista N", url: "https://www.clarin.com/revista-n/escena-posthumanismo_0_A7JDOrnzc3.html" },
+                  { title: "El performer y sus fantasmas - pagina 12", url: "https://www.pagina12.com.ar/527126-no-estoy-solo-el-performer-y-sus-fantasmas/" },
+                  { title: "Soledad traslúcida - Loïe", url: "https://loie.com.ar/en/loie-14/criticas/soledad-traslucida/" },
+                  { title: "Introspecção e requinte técnico - uninter", url: "https://www.uninter.com/noticias/no-estoy-solo-traz-introspeccao-e-requinte-tecnico-ao-festival-de-curitiba" },
+                  { title: "Opiniões distintas fazem parte de pertencer - ofolhetim cultural", url: "https://ofolhetimcultural.com.br/no-estoy-solo-opinioes-distintas-fazem-parte-do-pertencer/" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "otra-comunidad",
+                title: "OTRA COMUNIDAD",
+                category: "Performance Multimedial",
+                description: "Otra comunidad es una performance sonora/visual, en la que los cuerpos mediados por procesos digitales componen un paisaje en vivo. Hay una disolución de las ficciones producidas, en experiencias indiscernibles entre lo real y la fantasía. Los cuerpos desnudos en escena se multiplican y sus dobles se mezclan con sus originales. Las capas visuales crean sistema en conjunto con la sonoridad producida íntegramente por las voces de los performers en escena.\n\nEl proyecto nace en Argentina como una creación en residencia, para compartirse en contextos locales de cualquier parte del mundo. La realización del montaje de la obra y su eventual presentación, en un proceso de investigación de creación de imágenes con los cuerpos, y un trabajo vocal para la construcción del paisaje sonoro.",
+                festivals: ["Festival Danza en la ciudad, Bogotá, COL", "Danza al borde, AR", "FIBA 2021, AR"],
+                press: [
+                  { title: "Cuerpo monstruo - Loïe", url: "https://loie.com.ar/en/loie-16/criticas/cuerpo-monstruo/" },
+                  { title: "Cuando los cuerpos y las temporalidades bailan - presentes", url: "https://agenciapresentes.org/2025/04/04/otra-comunidad-cuando-bailan-los-cuerpos-y-las-temporalidades-disidentes/" },
+                  { title: "Ideas del cuerpo, objetos y tecnologías - página 12", url: "https://www.pagina12.com.ar/813287-otra-comunidad-obra-de-ivan-haidar-discute-las-ideas-de-cuer/" },
+                  { title: "Desnudos están ustedes - Llegás", url: "https://revistallegas.com.ar/seccion/danza/nota/731/desnudos-estan-ustedes" },
+                  { title: "Otra comunidad - Ociopatas", url: "https://ociopatas.com/2025/06/06/otra-comunidad-de-ivan-haidar/" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "como-llegaron",
+                title: "¿CÓMO LAS COSAS LLEGARON AQUÍ?",
+                category: "Audiovisual / Escénica",
+                description: "La superposición de una experiencia del pasado y su convivencia con el presente. Iván Haidar comparte una imagen y la recorre hasta su punto inicial. De ahí la pregunta ¿cómo es que las cosas llegaron hasta acá? La respuesta no importa; la obra apenas logra abrir una ventana para ver, a través de ella, una alternativa, una posibilidad. Una apuesta a la forma en que lo audiovisual opera en el teatro, a partir de capas superpuestas entre el cuerpo, el espacio y los objetos, y cómo esa superposición diluye la temporalidad, o crea entonces, un nuevo tiempo.",
+                festivals: ["FIDCU, Festival Internacional de Danza Contemporánea de Uruguay, UR", "Festival de Danza Contemporanea de Buenos Aires, AR", "Festival Porto Alegre em cena, BR", "Premio Teatro del Mundo", "FIBA 2021, AR", "Club Paraís, AR", "Festival El Cruce, AR", "Ciclo Instalar Danza, AR"],
+                press: [],
+                hasTeaser: true
+              },
+              {
+                id: "redirigida",
+                title: "REDIRIGIDA",
+                category: "Performance Colectiva / Video",
+                description: "Soledad Pérez Tranmar se graba en vivo para poder hablar de Soledad Pérez Tranmar. La reproducción de sus acciones inmediatamente después de haberlas realizado son un espejo que devuelve en cada acontecimiento un reflejo sobre el presente. Las auto-apreciaciones/ indicaciones, son reproducidas luego de ser grabadas generando pensamientos anticipados sobre un futuro imprevisto. Todos los tiempos mezclados. Ella se ve envuelta en un sistema que la auto-define, la auto-gestiona y la re-dirige a una nueva temporalidad cíclica, una experiencia personal que expone una nueva relación del sí misma, de un ahora multiplicado por pasados emergentes que vuelven para la invención de una obra fragmentada. Su pasado la cuestiona y su presente la actualiza. Ella se está conociendo en ese momento.",
+                festivals: ["Arqueologías del futuro, AR", "Festival Rojas Danza, AR", "Festival Internacional de Alentejo, PT", "Ciclo Danza Expandida, AR"],
+                press: [
+                  { title: "En busca del tiempo perdido - Cuadernos de Danza", url: "https://cuadernosdedanza.com.ar/index.php/textosdanzacontemporanea/581/en-busca-del-tiempo-perdido?tmpl=component&print=1" }
+                ],
+                hasTeaser: true
+              }
+            ],
+            labs: {
+              title: "LABORATORIO",
+              subtitle: "Espacios de experimentación",
+              name: "IMAGINAR UN AGUJERO Y CAER",
+              description: "Se propone un espacio para entrenar la imaginación, orientado a pensar posibles traducciones de ideas en gestos. Pasar de lo virtual a lo real, a través de la creación de relaciones entre lo imaginable y lo posible. Se trabajará con la metodología de CTR (Composición en Tiempo Real), construyendo un lugar de intercambio interdisciplinar para explorar, entrenar y alimentar las cualidades creativas."
+            },
+            practica: {
+              title: "PRACTICA",
+              subtitle: "Programa de Acompañamiento en Artes Performativas",
+              coordination: "Coordinación General: Catalina Lescano, Iván Haidar y Jimena García Blaya",
+              description: "PRACTICA es un programa intensivo de formación, acompañamiento y creación para artistas transdisciplinares, de la performance y las artes vivas. A lo largo de seis meses, propone un recorrido virtual en el que cada participante trabaja sobre un proyecto específico, articulando laboratorio de creación, tutorías, gestión y aperturas públicas.\n\nEl programa se propone que lxs artists creadores consoliden metodologías propias de composición, dramaturgia y dirección en el campo de las artes performativas contemporáneas, fortaleciendo la toma de decisiones y adquiriendo herramientas de autogestión, producción y vinculación a redes de internacionalización.",
+              visitWeb: "Visitar Sitio Web Oficial de Práctica"
+            },
+            haikus: {
+              title: "HAIKUS DIGITALES",
+              subtitle: "Constelación de Microperformances",
+              description: "Un mapa interactivo y sensible que entrelaza gestos mínimos y efímeros. Acciones de un minuto que habitan la intimidad de las casas, espacios públicos y terrenos no convencionales. Cuerpos y entornos conectados en un tejido constante de realidades y ficciones."
+            },
+            links: {
+              reel: "Ver Reel de Iván",
+              bio: "Currículum / Bio",
+              web: "Sitio Web Oficial"
+            },
+            bioContent: {
+              trajectoryLabel: "Trayectoria Artística",
+              creatorLabel: "Creador • Performer • Coreógrafo • Director",
+              profileTitle: "Perfil Profesional",
+              profileText: "Creador y performer argentino. Nace en la ciudad de La Plata y actualmente vive entre Buenos Aires y Barcelona. Utiliza su casa y su cuerpo como objeto para sus obras, componiendo un entramado artesanal de paisajes digitales con restos extraídos del mundo material. Inspirado en ofrecer una perspectiva absurda e irónica del mundo, sus obras compaginan cuerpos, y objetos mostrando sus costuras, creando un lenguaje entre poesía doméstica y fantasías en collage.",
+              academicTitle: "Formación Académica",
+              academicList: [
+                { title: "Maestría en Artes Electrónicas", sub: "Universidad Nacional de Tres de Febrero (UNTREF)" },
+                { title: "Taller de Danza Contemporánea", sub: "Teatro General San Martín (2005-2007) — Intérprete en Danza" },
+                { title: "Licenciatura en Composición Coreográfica", sub: "Universidad Nacional de las Artes (UNA)" },
+                { title: "Residencia Director's Lab", sub: "Lincoln Center Theater, Nueva York (2017)" }
+              ],
+              awardsTitle: "Premios y Distinciones",
+              awardsList: [
+                { strong: "Premio Teatro del Mundo:", text: " Por ¿Cómo las cosas llegaron aquí?, No estoy solo y Soy tu performer." },
+                { strong: "Nominación Rose Award (Londres):", text: " ¿Cómo las cosas llegaron aquí? nominada entre las 7 mejores obras del mundo." },
+                { strong: "Mejor Director:", text: " Bienal de Arte Joven 2017 por Lugar Monstruo." },
+                { strong: "Beca de Creación Iberescena:", text: " Proyecto La otra línea (2016)." },
+                { strong: "Subsidios Prodanza:", text: " Otorgados en 2011, 2013, 2016, 2018, 2021 y 2025." },
+                { strong: "Becas FNA:", text: " Creación e Investigación (2016, 2017, 2019)." }
+              ],
+              directorTitle: "Experiencia como Director",
+              directorList: [
+                { year: "2025", title: "Parece ser", sub: "(Centro Cultural Borges)" },
+                { year: "2023 - 2025", title: "No estoy solo", sub: "(FIBA, Curitiba, Bogotá, São Paulo)" },
+                { year: "2019 - 2025", title: "Otra Comunidad", sub: "(FIBA, Bogotá, Teatro de La Ribera)" },
+                { year: "2017 - 2025", title: "Redirigida", sub: "(Arqueologías del Futuro, Rojas Danza, Danza Expandida, FITA-Portugal)" },
+                { year: "2023", title: "ESTOY", sub: "(Centro de Experimentación del Teatro Colón)" },
+                { year: "2022", title: "Soy tu performer", sub: "(Bienal de Performance — Teatro San Martín)" },
+                { year: "2021 - 2022", title: "¿Cómo las cosas llegaron aquí?", sub: "(Porto Alegre, FIDCU, FIBA)" },
+                { year: "2018 - 2020", title: "Otra Línea", sub: "(Giras Portugal, Brasil, Uruguay)" },
+                { year: "2016 - 2017", title: "Lugar Monstruo", sub: "(FIBA, Bienal de Arte Joven, Festival de Danza Contemporánea de Buenos Aires)" },
+                { year: "2016", title: "El Accidente", sub: "(Tres danzas argentinas — Teatro La Ribera)" },
+                { year: "2015", title: "Perderse en casa", sub: "(Ciclo Montevideo en Danza y Rojas Danza sub30)" },
+                { year: "2015", title: "El fin del mundo no existe", sub: "(Festival Ciudanza)" },
+                { year: "2013", title: "Lugar propio", sub: "(Obra web transmitida en vivo)" }
+              ],
+              performerTitle: "Experiencia como Performer / Bailarín",
+              performerList: [
+                { year: "2022", title: "Obra del Demonio", sub: "(Dir: Diana Szeimblum — Teatro Cervantes)" },
+                { year: "2015 - 2020", title: "Compañía Re.Al (Lisboa)", sub: "(Dir: João Fiadeiro — Obras internacionales)" },
+                { year: "2010 - 2017", title: "Compañía Luis Garay", sub: "(Giras mundiales, Kyoto Experiment Japón)" },
+                { year: "2008 - 2020", title: "Compañía Vuelve en Julio", sub: "(Giras en India, Suiza, Inglaterra, España)" },
+                { year: "2016", title: "Mujeres Enamoradas", sub: "(Dir: Pablo Rotemberg — Espacio Callejón)" }
+              ],
+              managementTitle: "Gestión y Docencia",
+              managementText: "Docente de Danza en UNSAM. Gestor de Danza en Tecnópolis (2021-2022). Fundador del Festival Danzafuera (2013-2016). Laboratorios dictados en Lincoln Center (NY), INAE (Uruguay), Corpos Poéticos (Brasil).",
+              publicationsTitle: "Publicaciones",
+              publicationsList: [
+                '"Tecnologías del encuentro" (BP.21)',
+                '"Un lanzamiento hacia el abismo" (Club Hem)',
+                '"Cuerpo y Tecnología en el Teatro" (INT)'
+              ]
+            },
+            generalPressTitle: "Notas de Prensa y Entrevistas",
+            generalPress: [
+              { title: "COMIENZO EN EL STREAMING - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/ivan-haidar-comenzo-su-carrera-haciendo-streaming-nid2349191/" },
+              { title: "CUANDO LA VIDA RESULTA INCONCEBIBLE SIN LA DANZA - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/cuando-la-vida-resulta-inconcebible-sin-la-danza-nid1939401/" },
+              { title: "UN ARTISTA PLATENSE QUE LEVANTA VUELO - DIARIO HOY", url: "https://diariohoy.net/espectaculos/ivan-haidar-un-artista-platense-que-levanta-vuelo-111114" },
+              { title: "IVAN HAIDAR, EL QUE HACE TODO - CLARÍN", url: "https://www.clarin.com/ediciones-anteriores/ivan-haidar-hace_0_S1QfWbPRaKg.html" },
+              { title: "EN DANZA NO HAY COMO NO SER TU PROPIO GESTOR - EL DESTAPE", url: "https://www.eldestapeweb.com/espectaculos/argentina/ivan-haidar-en-danza-no-hay-como-no-ser-tu-propio-gestor--202381414590" },
+              { title: "DE LA TRANSGRESIÓN AL ANHELO DEL CUERPO ÚNICO - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/de-la-transgresion-al-anhelo-del-cuerpo-unico-segun-ivan-haidar-nid2302742/" }
+            ],
+            ui: {
+              back: "Volver",
+              festivals: "Festivales & Recorrido",
+              reviews: "Críticas & Artículos",
+              viewProject: "Profundizar Obra",
+              close: "Cerrar",
+              playingTeaser: "Iniciando registro en el espacio de proyección...",
+            },
+            form: {
+              title: "Establecer Contacto",
+              subtitle: "Dejá un mensaje para Iván o suscribite para recibir información sobre próximos laboratorios y funciones.",
+              name: "Nombre",
+              email: "Correo electrónico",
+              personalEmail: "Email Personal",
+              agencyEmail: "Email Agencia (La Infinita)",
+              message: "Tu Mensaje",
+              subscribe: "Quiero suscribirme para recibir información.",
+              btnSend: "Enviar y Suscribir",
+              sending: "Procesando envío...",
+              successTitle: "Mensaje Enviado",
+              successDesc: "Tu mensaje y suscripción fueron procesados para ivanhaidar@gmail.com. ¡Gracias por conectar!",
+              placeholderName: "Tu nombre",
+              placeholderEmail: "correo@ejemplo.com",
+              placeholderMessage: "Escribí tu mensaje acá...",
+              agencyLabel: "Agencia & Representación"
+            }
+          },
+          en: {
+            hero: {
+              subtitle: "Choreographer, Performer, Digital & Body Artist",
+              tagline: "Choreographer, Performer, Digital & Body Artist.",
+              explore: "Explore Works"
+            },
+            statement: {
+              title: "Artist Statement",
+              stage1: "I asked the AI to write a statement with the information it has about me, and this is what it came up with:",
+              stage2: "In a world that fragments under the weight of its own urgency, I choose to stop. I am a craftsman of the invisible and the apparent, someone who prefers the lingering of the body over the rhythm of the machine. I make art to build shelters where poetry can breathe amidst so much noise. My trust is placed in the weight of matter, in the fragility of the skin, and in the micropolitical power of bonds. For me, creating is a process of reparation: taking the remains, the archives, and the bodies in crisis to recompose, by hand and with care, a new way of being together. Against the violence of the ephemeral, I oppose the persistence of the human gesture.",
+              stage3: "I find it more honest to define my work from its own contradiction. It is within the layers of realities and fictions where meaning is defined: something sadly funny and vice-versa; surely both things at once. My work is serious, but I can't help laughing at how stupid it can get. And since I choose the images that reveal themselves in silence, I share this reel; I am sure it speaks better of me than the AI, and even better than myself.",
+              btnNext: "Next",
+              btnReel: "Watch Reel"
+            },
+            sections: {
+              works: "Works & Projects",
+              bio: "Bio / CV",
+              haikus: "Digital Haikus",
+              labs: "Laboratories",
+              practica: "Práctica",
+              contact: "Contact"
+            },
+            projects: [
+              {
+                id: "parece-ser",
+                title: "IT SEEMS TO BE (PARECE SER)",
+                category: "Performance / Audiovisual / Installation",
+                description: "The author appears as a performer to cease being tacit and put himself as the protagonist of his own story. Above his head, floating thoughts slide across the wall where everything happens. The work is depicted on a wall. And an tireless beat activated by the author's fist on the table and replicated by a loop station, resonates from the beginning to initiate repetition. This will be the hand-crafted heartbeat of a breathing machine.\n\n'Parece ser' works with the technical resources that Iván Haidar uses in his projects to mirror himself and be able to sit in front of himself, creating the illusion for an instant that there is nothing more real than believing in what we see, even when we know it is not true. It proposes to sit in an audience to see a play and that the fiction is the audience itself, neatly stopped for a time, in front of what is probably the reflection of their own thoughts.",
+                festivals: ["Festival Estival de San Martín de los Andes, AR", "Plataforma Liquens, Curitiba, BR", "Dialog, Artlab, AR"],
+                press: [
+                  { title: "Topologías de un cuerpo extendido - Loïe", url: "https://loie.com.ar/en/articulos/criticas/topologias-de-un-cuerpo-extendido/" },
+                  { title: "Respuestas que dan los years, no la AI - Llegás", url: "https://revistallegas.com.ar/seccion/Danza/nota/770/respuestas-que-dan-los-anos-no-la-ia" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "no-estoy-solo",
+                title: "I AM NOT ALONE (NO ESTOY SOLO)",
+                category: "Performance / Dance",
+                description: "It is a perspective on relationships. It proposes a border between two and one, between company and solitude, between presence and absence. It is situated in a world where connections are not merely physical and reflects on what we perceive in different encounters. The body is the axis of the work: flesh, bones, heart, breath, skin, emotions, soul. It is the vestige, the absence of the other, the memory of what remains.",
+                festivals: ["Teatro del Mundo Award", "Curitiba International Festival, BR", "Pliegues and Despliegues - Bogota, COL", "FIBA 2023 Co-production, AR", "Cerrado Abierto - Campo Grande, BR", "MID Sao Paulo, BR", "Camp de Teresina, BR", "EGA, Encounter de Gestorxs Artistas, AR", "CABA Theater Festival 2025, AR"],
+                press: [
+                  { title: "O quanto um só corpo consegue comunicar - jornal a cena", url: "https://jornalacena.com.br/no-estoy-solo-o-quanto-um-so-corpo-consegue-comunicar/" },
+                  { title: "El gran ilusionista - El Día", url: "https://www.eldia.com/nota/2023-3-14-5-4-32-ivan-haidar-el-gran-ilusionista-espectaculos" },
+                  { title: "La escena del posthumanismo - Revista N", url: "https://www.clarin.com/revista-n/escena-posthumanismo_0_A7JDOrnzc3.html" },
+                  { title: "El performer y sus fantasmas - pagina 12", url: "https://www.pagina12.com.ar/527126-no-estoy-solo-el-performer-y-sus-fantasmas/" },
+                  { title: "Soledad traslúcida - Loïe", url: "https://loie.com.ar/en/loie-14/criticas/soledad-traslucida/" },
+                  { title: "Introspecção e requinte técnico - uninter", url: "https://www.uninter.com/noticias/no-estoy-solo-traz-introspeccao-e-requinte-tecnico-ao-festival-de-curitiba" },
+                  { title: "Opiniões distintas fazem parte de pertencer - ofolhetim cultural", url: "https://ofolhetimcultural.com.br/no-estoy-solo-opinioes-distintas-fazem-parte-do-pertencer/" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "otra-comunidad",
+                title: "ANOTHER COMMUNITY (OTRA COMUNIDAD)",
+                category: "Multimedia Performance",
+                description: "Another community is a sonic/visual performance in which bodies mediated by digital processes compose a live landscape. There is a dissolution of the produced fictions into indiscernible experiences between reality and fantasy. The naked bodies on stage multiply and their doubles mix with their originals. The visual layers create a system together with the sonority produced entirely by the voices of the performers on stage.\n\nThe project was born in Argentina as a creation in residence, to be shared in local contexts anywhere in the world. The realization of the staging of the work and its eventual presentation, in a process of investigation of image creation with bodies, and vocal work for the construction of the soundscape.",
+                festivals: ["Danza en la ciudad Festival, Bogotá, COL", "Danza al borde, AR", "FIBA 2021, AR"],
+                press: [
+                  { title: "Cuerpo monstruo - Loïe", url: "https://loie.com.ar/en/loie-16/criticas/cuerpo-monstruo/" },
+                  { title: "Cuando los bodies and las temporalidades bailan - presentes", url: "https://agenciapresentes.org/2025/04/04/otra-comunidad-cuando-bailan-los-cuerpos-y-las-temporalidades-disidentes/" },
+                  { title: "Ideas del cuerpo, objects and technologies - página 12", url: "https://www.pagina12.com.ar/813287-otra-comunidad-obra-de-ivan-haidar-discute-las-ideas-de-cuer/" },
+                  { title: "Desnudos están ustedes - Llegás", url: "https://revistallegas.com.ar/seccion/danza/nota/731/desnudos-estan-ustedes" },
+                  { title: "Otra comunidad - Ociopatas", url: "https://ociopatas.com/2025/06/06/otra-comunidad-de-ivan-haidar/" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "como-llegaron",
+                title: "HOW DID THINGS GET HERE? (¿CÓMO LAS COSAS LLEGARON AQUÍ?)",
+                category: "Audiovisual / Stage",
+                description: "The superposition of an experience from the past and its coexistence with the present. Iván Haidar shares an image and traverses it back to its starting point. Hence the question: how is it that things got here? The answer does not matter; the work barely manages to open a window to see, through it, an alternative, a possibility. A wager on the way the audiovisual operates in theater, based on superimposed layers between the body, the space, and the objects, and how that superposition dilutes temporality, or then creates a new time.",
+                festivals: ["FIDCU, Festival Internacional de Danza Contemporánea de Uruguay, UR", "Festival de Danza Contemporanea de Buenos Aires, AR", "Festival Porto Alegre em cena, BR", "Prêmio Teatro del Mundo", "FIBA 2021, AR", "Club Paraís, AR", "Festival El Cruce, AR", "Ciclo Instalar Danza, AR"],
+                press: [],
+                hasTeaser: true
+              },
+              {
+                id: "redirigida",
+                title: "REDIRECTED (REDIRIGIDA)",
+                category: "Collective Performance / Video",
+                description: "Soledad Pérez Tranmar records herself live to be able to talk about Soledad Pérez Tranmar. The reproduction of her actions immediately after having performed them is a mirror that returns in each event a reflection on the present. The self-appreciations/indications are reproduced after being recorded, generating anticipated thoughts about an unforeseen future. All times mixed together. She finds herself involved in a system that self-defines her, self-manages her, and redirects her to a new cyclic temporality, a personal experience that exposes a new relationship with herself, of a now multiplied by emerging pasts that return for the invention of a fragmented work. Her past questions her and her present updates her. She is getting to know herself at that moment.",
+                festivals: ["Arqueologías del futuro, AR", "Rojas danza Festival, AR.", "Alentejo International Festival, PT.", "Ciclo danza expandida, AR"],
+                press: [
+                  { title: "En busca del tiempo perdido - Cuadernos de Danza", url: "https://cuadernosdedanza.com.ar/index.php/textosdanzacontemporanea/581/en-busca-del-tiempo-perdido?tmpl=component&print=1" }
+                ],
+                hasTeaser: true
+              }
+            ],
+            labs: {
+              title: "LABORATORY",
+              subtitle: "Experimental Spaces",
+              name: "IMAGINE A HOLE AND FALL",
+              description: "A space is proposed to train the imagination, oriented towards thinking about possible translations of ideas into gestures. Moving from the virtual to the real through the creation of relationships between the imaginable and the possible. Work will be done with the RTC (Real-Time Composition) methodology, building a place for interdisciplinary exchange to explore, train, and nourish creative qualities."
+            },
+            practica: {
+              title: "PRACTICA",
+              subtitle: "Accompaniment Program in Performing Arts",
+              coordination: "General Coordination: Catalina Lescano, Iván Haidar and Jimena García Blaya",
+              description: "PRACTICA is an intensive online training, accompaniment, and creation program for transdisciplinary, performance, and live arts artists. Over six months, it proposes a virtual path in which each participant works on a specific project, combining creation labs, tutorials, management, and public openings.\n\nThe program aims to assist creative artists in consolidating their own methodologies of composition, dramaturgy, and direction in the field of contemporary performing arts, strengthening decision-making and acquiring self-management, production, and networking tools for internationalization.",
+              visitWeb: "Visit Official Práctica Website"
+            },
+            haikus: {
+              title: "DIGITAL HAIKUS",
+              subtitle: "Microperformance Constellation",
+              description: "An interactive, sensitive map intertwining minimal and ephemeral gestures. One-minute actions inhabiting the intimacy of homes, public spaces, and unconventional terrains. Bodies and environments connected in a continuous web of realities and fictions."
+            },
+            links: {
+              reel: "Watch Iván's Reel",
+              bio: "Resume / Bio",
+              web: "Official Web Site"
+            },
+            bioContent: {
+              trajectoryLabel: "Artistic Career",
+              creatorLabel: "Creator • Performer • Choreographer • Director",
+              profileTitle: "Professional Profile",
+              profileText: "Argentine creator and performer. Born in the city of La Plata, he currently lives between Buenos Aires and Barcelona. He uses his house and his body as objects for his works, composing a hand-crafted network of digital landscapes with remains extracted from the material world. Inspired by offering an absurd and ironic perspective on the world, his works combine bodies and objects, showing their seams and creating a language between domestic poetry and collage fantasies.",
+              academicTitle: "Academic Background",
+              academicList: [
+                { title: "Master's in Electronic Arts", sub: "Universidad Nacional de Tres de Febrero (UNTREF)" },
+                { title: "Contemporary Dance Workshop", sub: "Teatro General San Martín (2005-2007) — Dance Interpreter" },
+                { title: "Bachelor's in Choreographic Composition", sub: "Universidad Nacional de las Artes (UNA)" },
+                { title: "Director's Lab Residency", sub: "Lincoln Center Theater, New York (2017)" }
+              ],
+              awardsTitle: "Awards & Distinctions",
+              awardsList: [
+                { strong: "Teatro del Mundo Award:", text: ' For "How did things get here?", "No estoy solo" and "Soy tu performer".' },
+                { strong: "Rose Award Nomination (London):", text: ' "How did things get here?" nominated among the 7 best works in the world.' },
+                { strong: "Best Director:", text: " Young Art Biennial 2017 for Lugar Monstruo." },
+                { strong: "Iberescena Grant:", text: " La otra línea project (2016)." },
+                { strong: "Prodanza Subsidies:", text: " Awarded in 2011, 2013, 2016, 2018, 2021 and 2025." },
+                { strong: "FNA Grants:", text: " Creation and Research (2016, 2017, 2019)." }
+              ],
+              directorTitle: "Experience as Director",
+              directorList: [
+                { year: "2025", title: "Parece ser", sub: "(Borges Cultural Center)" },
+                { year: "2023 - 2025", title: "No estoy solo", sub: "(FIBA, Curitiba, Bogota, São Paulo)" },
+                { year: "2019 - 2025", title: "Otra Comunidad", sub: "(FIBA, Bogota, La Ribera Theater)" },
+                { year: "2017 - 2025", title: "Redirigida", sub: "(Arqueologías del Futuro, Rojas Danza, Danza Expandida, FITA-Portugal)" },
+                { year: "2023", title: "ESTOY", sub: "(Teatro Colón Experimentation Center)" },
+                { year: "2022", title: "Soy tu performer (I am your performer)", sub: "(Performance Biennial — San Martín Theater)" },
+                { year: "2021 - 2022", title: "How did things get here?", sub: "(Porto Alegre, FIDCU, FIBA)" },
+                { year: "2018 - 2020", title: "Otra Línea", sub: "(Tours in Portugal, Brazil, Uruguay)" },
+                { year: "2016 - 2017", title: "Lugar Monstruo (Monster Place)", sub: "(FIBA, Young Art Biennial, Buenos Aires Contemporary Dance Festival)" },
+                { year: "2016", title: "El Accidente (The Accident)", sub: "(Tres danzas argentinas — La Ribera Theater)" },
+                { year: "2015", title: "Perderse en casa (Getting lost at home)", sub: "(Montevideo en Danza Cycle and Rojas Danza sub30)" },
+                { year: "2015", title: "El fin del mundo no existe (The end of the world doesn't exist)", sub: "(Ciudanza Festival)" },
+                { year: "2013", title: "Lugar propio (Own place)", sub: "(Web performance broadcasted live)" }
+              ],
+              performerTitle: "Experience as Performer / Dancer",
+              performerList: [
+                { year: "2022", title: "Obra del Demonio", sub: "(Dir: Diana Szeimblum — Cervantes Theater)" },
+                { year: "2015 - 2020", title: "Re.Al Company (Lisbon)", sub: "(Dir: João Fiadeiro — International works)" },
+                { year: "2010 - 2017", title: "Luis Garay Company", sub: "(Global tours, Kyoto Experiment Japan)" },
+                { year: "2008 - 2020", title: "Vuelve in Julio Company", sub: "(Tours in India, Switzerland, England, Spain)" },
+                { year: "2016", title: "Mujeres Enamoradas (Women in Love)", sub: "(Dir: Pablo Rotemberg — Espacio Callejón)" }
+              ],
+              managementTitle: "Curation & Teaching",
+              managementText: "Dance Professor at UNSAM. Dance Manager at Tecnópolis (2021-2022). Founder of Danzafuera Festival (2013-2016). Workshops taught at Lincoln Center (NY), INAE (Uruguay), Corpos Poéticos (Brazil).",
+              publicationsTitle: "Publications",
+              publicationsList: [
+                '"Tecnologías del encuentro" (BP.21)',
+                '"Un lanzamiento hacia el abismo" (Club Hem)',
+                '"Cuerpo y Tecnología en el Teatro" (INT)'
+              ]
+            },
+            generalPressTitle: "Press & Interviews",
+            generalPress: [
+              { title: "COMIENZO EN EL STREAMING - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/ivan-haidar-comenzo-su-carrera-haciendo-streaming-nid2349191/" },
+              { title: "CUANDO LA VIDA RESULTA INCONCEBIBLE SIN LA DANZA - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/cuando-la-vida-resulta-inconcebible-sin-la-danza-nid1939401/" },
+              { title: "UN ARTISTA PLATENSE QUE LEVANTA VUELO - DIARIO HOY", url: "https://diariohoy.net/espectaculos/ivan-haidar-un-artista-platense-que-levanta-vuelo-111114" },
+              { title: "IVAN HAIDAR, EL QUE HACE TODO - CLARÍN", url: "https://www.clarin.com/ediciones-anteriores/ivan-haidar-hace_0_S1QfWbPRaKg.html" },
+              { title: "EN DANZA NO HAY COMO NO SER TU PROPIO GESTOR - EL DESTAPE", url: "https://www.eldestapeweb.com/espectaculos/argentina/ivan-haidar-en-danza-no-hay-como-no-ser-tu-propio-gestor--202381414590" },
+              { title: "DE LA TRANSGRESIÓN AL ANHELO DEL CUERPO ÚNICO - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/de-la-transgresion-al-anhelo-del-cuerpo-unico-segun-ivan-haidar-nid2302742/" }
+            ],
+            ui: {
+              back: "Back",
+              festivals: "Festivals & Journey",
+              reviews: "Press Reviews & Articles",
+              viewProject: "Deep Dive Into Work",
+              close: "Close",
+              playingTeaser: "Starting projection playback...",
+            },
+            form: {
+              title: "Get in Touch",
+              subtitle: "Leave a message for Iván or subscribe to receive notifications about upcoming laboratories and performances.",
+              name: "Name",
+              email: "Email address",
+              personalEmail: "Personal Email",
+              agencyEmail: "Agency Email (La Infinita)",
+              message: "Your Message",
+              subscribe: "I want to subscribe to receive information.",
+              btnSend: "Send & Subscribe",
+              sending: "Processing submission...",
+              successTitle: "Message Sent",
+              successDesc: "Your message and subscription have been processed for ivanhaidar@gmail.com. Thank you for connecting!",
+              placeholderName: "Your name",
+              placeholderEmail: "mail@example.com",
+              placeholderMessage: "Type your message here...",
+              agencyLabel: "Agency & Representation"
+            }
+          },
+          pt: {
+            hero: {
+              subtitle: "Coreógrafo, Performer, Artista Digital e do Corpo",
+              tagline: "Coreógrafo, Performer, Artista Digital e do Corpo.",
+              explore: "Explorar Obras"
+            },
+            statement: {
+              title: "Declaração / Statement",
+              stage1: "Pedi à IA para escrever um statement com a informação que tem sobre mim, e isto foi o que ela escreveu:",
+              stage2: "Em um mundo que se fragmenta sob o peso de sua própria urgência, escolho deter-me. Sou artesão do invisível e do aparente, alguém que prefere a demora do corpo ao ritmo da máquina. Faço arte para construir refúgios onde a poesia possa respirar entre tanto ruído. Minha confiança está posta no peso da matéria, na fragilidade da pele e na potência micropolítica dos vínculos. Para mim, criar é um processo de reparação: tomar os restos, os arquivos e os corpos em crise para recompor, à mão e com cuidado, uma nova forma de estarmos juntos. Diante da violência do efêmero, oponho a persistência do gesto humano.",
+              stage3: "Me parece mais justo definir minha obra a partir de sua própria contradição. É nas camadas de realidades e ficções que se define um sentido: algo tristemente engraçado e vice-versa; seguramente ambas as coisas ao mesmo tempo. Meu trabalho é sério, mas não posso evitar rir do quão estúpido pode chegar a ser. E como escolho as imagens que se revelam no silêncio, compartilho este reel; estou certo de que fala melhor de mim do que a IA, e do que eu mesmo também.",
+              btnNext: "Seguinte",
+              btnReel: "Ver Reel"
+            },
+            sections: {
+              works: "Obras & Projetos",
+              bio: "Bio / CV",
+              haikus: "Haikus Digitais",
+              labs: "Laboratórios",
+              practica: "Práctica",
+              contact: "Contato"
+            },
+            projects: [
+              {
+                id: "parece-ser",
+                title: "PARECE SER",
+                category: "Performance / Audiovisual / Instalação",
+                description: "O autor aparece como performer para deixar de ser tácito e colocar-se como protagonista do seu próprio relato. Sobre a sua cabeça surgem pensamentos flutuantes que deslizam na parede, onde tudo acontece. A obra sobre um muro. E um incansável golpe ativado com o punho do autor sobre la mesa e replicado por uma loopera, ressoa desde o início para dar início à repetição. Este será o pulsar artesanal de uma máquina que respira.\n\n'Parece ser' trabalha com os recursos técnicos que Iván Haidar utiliza nos seus projetos para se espelhar e poder estar sentado diante de si mesmo, criando la ilusão por um instante de que não há nada mais real do que acreditar no que vemos, mesmo quando sabemos que não é verdade. Propõe sentar-se numa plateia para ver uma obra e que a ficção seja o próprio público, detidos ordenadamente durante um tempo, frente ao que provavelmente seja o reflexo dos seus próprios pensamentos.",
+                festivals: ["Festival Estival de San Martín de los Andes, AR", "Plataforma Liquens, Curitiba, BR", "Dialog, Artlab, AR"],
+                press: [
+                  { title: "Topologías de un cuerpo extendido - Loïe", url: "https://loie.com.ar/en/articulos/criticas/topologias-de-un-cuerpo-extendido/" },
+                  { title: "Respuestas que dan los anos, no la AI - Llegás", url: "https://revistallegas.com.ar/seccion/Danza/nota/770/respuestas-que-dan-los-anos-no-la-ia" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "no-estoy-solo",
+                title: "NÃO ESTOU SOZINHO (NO ESTOY SOLO)",
+                category: "Performance / Dança",
+                description: "É uma perspectiva sobre as relações. Propõe uma fronteira entre dois e um, entre companhia e solidão, entre presença e ausência. Situa-se em um mundo onde as conexões não são meramente físicas e reflexiona sobre o que percebemos em diferentes encontros. O corpo é o eixo da obra: a carne, os ossos, o coração, a respiração, a pele, as emoções, a alma. É o vestígio, a ausência do outro, a lembrança do que resta.",
+                festivals: ["Prêmio Teatro del mundo", "Festival internacional de Curitiba, BR", "Pliegues y Despliegues - Bogota, COL", "Co-produção FIBA 2023, AR", "Cerrado Abierto - Campo Grande, BR", "MID Sao Paulo, BR", "Camp de Teresina, BR", "EGA, Encuentro de Gestorxs Artistas, AR", "Fiesta de Teatro CABA 2025, AR"],
+                press: [
+                  { title: "O quanto um só corpo consegue comunicar - jornal a cena", url: "https://jornalacena.com.br/no-estoy-solo-o-quanto-um-so-corpo-consegue-comunicar/" },
+                  { title: "El gran ilusionista - El Día", url: "https://www.eldia.com/nota/2023-3-14-5-4-32-ivan-haidar-el-gran-ilusionista-espectaculos" },
+                  { title: "La escena del posthumanismo - Revista N", url: "https://www.clarin.com/revista-n/escena-posthumanismo_0_A7JDOrnzc3.html" },
+                  { title: "El performer y sus fantasmas - pagina 12", url: "https://www.pagina12.com.ar/527126-no-estoy-solo-el-performer-y-sus-fantasmas/" },
+                  { title: "Soledad traslúcida - Loïe", url: "https://loie.com.ar/en/loie-14/criticas/soledad-traslucida/" },
+                  { title: "Introspecção e requinte técnico - uninter", url: "https://www.uninter.com/noticias/no-estoy-solo-traz-introspeccao-e-requinte-tecnico-ao-festival-de-curitiba" },
+                  { title: "Opiniões distintas fazem parte de pertencer - ofolhetim cultural", url: "https://ofolhetimcultural.com.br/no-estoy-solo-opinioes-distintas-fazem-parte-do-pertencer/" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "otra-comunidad",
+                title: "OUTRA COMUNIDADE",
+                category: "Performance Multimídia",
+                description: "Outra comunidade é uma performance sonora/visual, na qual os corpos mediados por processos digitais compõem uma paisagem ao vivo. Há uma dissolução das ficções produzidas, em experiências indiscerníveis entre o real e a fantasia. Os corpos desnudos em cena se multiplicam e seus dobles se misturam com seus originais. As camadas visuais criam um sistema em conjunto com a sonoridade produzida inteiramente pelas vozes dos performers em cena.\n\nO projeto nasce na Argentina como uma criação em residência, para compartilhar-se em contextos locais de qualquer parte do mundo. A realização da montagem da obra e sua eventual apresentação, em um processo de investigação de criação de imagens com os corpos, e um trabalho vocal para a construção da paisagem sonora.",
+                festivals: ["Festival Danza en la cidade, Bogotá, COL", "Danza al borde, AR", "FIBA 2021, AR"],
+                press: [
+                  { title: "Cuerpo monstruo - Loïe", url: "https://loie.com.ar/en/loie-16/criticas/cuerpo-monstruo/" },
+                  { title: "Cuando los corpos e as temporalidades bailan - presentes", url: "https://agenciapresentes.org/2025/04/04/otra-comunidad-cuando-bailan-los-cuerpos-y-las-temporalidades-disidentes/" },
+                  { title: "Ideas del corpo, objetos e tecnologias - página 12", url: "https://www.pagina12.com.ar/813287-otra-comunidad-obra-de-ivan-haidar-discute-las-ideas-de-cuer/" },
+                  { title: "Desnudos estão vocês - Llegás", url: "https://revistallegas.com.ar/seccion/danza/nota/731/desnudos-estan-voces" },
+                  { title: "Otra comunidade - Ociopatas", url: "https://ociopatas.com/2025/06/06/otra-comunidad-de-ivan-haidar/" }
+                ],
+                hasTeaser: true
+              },
+              {
+                id: "como-llegaron",
+                title: "COMO AS COISAS CHEGARAM AQUI?",
+                category: "Audiovisual / Cênico",
+                description: "A superposição de uma experiência do passado e sua convivência com el presente. Iván Haidar compartilha uma imagem e a percorre até seu ponto inicial. Daí a pergunta: como é que as coisas chegaram até aqui? A resposta não importa; a obra apenas consegue abrir uma janela para ver, através dela, uma alternativa, uma possibilidade. Uma aposta na forma em que o audiovisual opera no teatro, a partir de camadas sobrepostas entre o corpo, o espaço e os objetos, e como essa superposição dissolve a temporalidade, ou cria então, um novo tempo.",
+                festivals: ["FIDCU, Festival Internacional de Danza Contemporánea de Uruguay, UR", "Festival de Danza Contemporanea de Buenos Aires, AR", "Festival Porto Alegre em cena, BR", "Prêmio Teatro del Mundo", "FIBA 2021, AR", "Club Paraís, AR", "Festival El Cruce, AR", "Ciclo Instalar Danza, AR"],
+                press: [],
+                hasTeaser: true
+              },
+              {
+                id: "redirigida",
+                title: "REDIRIGIDA",
+                category: "Performance Colectiva / Vídeo",
+                description: "Soledad Pérez Tranmar se grava ao vivo para poder falar de Soledad Pérez Tranmar. A reprodução de suas ações imediatamente após havê-las realizado são um espelho que devolve em cada acontecimento um reflexo sobre el presente. As autoapreciações/indicações são reproduzidas após serem gravadas gerando pensamentos antecipados sobre um futuro imprevisto. Todos os tempos misturados. Ela se vê envolvida em um sistema que a autodefine, a autogestiona e a redireciona para uma nova temporalidade cíclica, uma experiência personal que expõe uma nova relação de si mesma, de um agora multiplicado por pasados emergentes que voltam para a invenção de uma obra fragmentada. Seu pasado a questiona e seu presente a actualiza. Ela está se conhecendo nesse momento.",
+                festivals: ["Arqueologías del futuro, AR", "Festival Rojas Danza, AR", "Festival Internacional de Alentejo, PT", "Ciclo Danza Expandida, AR"],
+                press: [
+                  { title: "En busca del tiempo perdido - Cuadernos de Danza", url: "https://cuadernosdedanza.com.ar/index.php/textosdanzacontemporanea/581/en-busca-del-tiempo-perdido?tmpl=component&print=1" }
+                ],
+                hasTeaser: true
+              }
+            ],
+            labs: {
+              title: "LABORATÓRIO",
+              subtitle: "Espaços de Experimentação",
+              name: "IMAGINAR UM BURACO E CAIR",
+              description: "Propõe-se um espaço para treinar a imaginação, orientado a pensar possíveis traduções de ideias em gestos. Passar do virtual ao real, através da criação de relações entre o imaginável e o possível. Trabalhar-se-á com a metodologia de CTR (Composição em Tempo Real), construindo um lugar de intercâmbio interdisciplinar para explorar, treinar e alimentar as qualidades criativas."
+            },
+            practica: {
+              title: "PRACTICA",
+              subtitle: "Programa de Acompanhamento em Artes Performativas",
+              coordination: "Coordenação Geral: Catalina Lescano, Iván Haidar e Jimena García Blaya",
+              description: "PRACTICA é um programa intensivo de formação, acompanhamento e criação para artistas transdisciplinares, da performance e das artes vivas. Ao longo de seis meses, propõe um percurso virtual no qual cada participante trabalha sobre um projeto específico, articulando laboratório de criação, tutorias, gestão e aberturas públicas.\n\nO programa propõe que os artistas criadores consolidem metodologias próprias de composição, dramaturgia e direção no campo das artes performativas contemporâneas, fortalecendo a tomada de decisões e adquirindo ferramentas de autogestão, produção e redes de internacionalização.",
+              visitWeb: "Visitar o Website Oficial do Práctica"
+            },
+            haikus: {
+              title: "HAIKUS DIGITAIS",
+              subtitle: "Constelação de Microperformances",
+              description: "Um mapa interativo e sensível que entrelaça gestos mínimos e efímeros. Ações de um minuto que habitam a intimidade das casas, em espaços públicos e locais não convencionais. Corpos e ambientes conectados em uma teia constante de realidades e ficções."
+            },
+            links: {
+              reel: "Ver Reel do Iván",
+              bio: "Currículo / Bio",
+              web: "Website Oficial"
+            },
+            bioContent: {
+              trajectoryLabel: "Trajetória Artística",
+              creatorLabel: "Criador • Performer • Coreógrafo • Diretor",
+              profileTitle: "Perfil Profissional",
+              profileText: "Criador e performer argentino. Nascido na cidade de La Plata, atualmente vive entre Buenos Aires e Barcelona. Utiliza a sua casa e o seu corpo como objetos para as suas obras, compondo uma trama artesanal de paisagens digitais com restos extraídos do mundo material. Inspirado em oferecer uma perspectiva absurda e irônica do mundo, suas obras compaginam corpos e objetos mostrando as suas costuras, criando uma linguagem entre poesia doméstica e fantasias em colagem.",
+              academicTitle: "Formação Acadêmica",
+              academicList: [
+                { title: "Mestrado em Artes Eletrônicas", sub: "Universidad Nacional de Tres de Febrero (UNTREF)" },
+                { title: "Oficina de Danças Contemporâneas", sub: "Teatro General San Martín (2005-2007) — Intérprete em Dança" },
+                { title: "Licenciatura em Composição Coreográfica", sub: "Universidade Nacional das Artes (UNA)" },
+                { title: "Residência Director's Lab", sub: "Lincoln Center Theater, Nova Iorque (2017)" }
+              ],
+              awardsTitle: "Prêmios e Distinções",
+              awardsList: [
+                { strong: "Prêmio Teatro del Mundo:", text: " Pelas peças ¿Cómo las coisas chegaram aqui?, No estou solo e Soy tu performer." },
+                { strong: "Nomeação Rose Award (Londres):", text: " ¿Cómo las coisas chegaram aqui? nomeada entre as 7 melhores do mundo." },
+                { strong: "Melhor Diretor:", text: " Bienal de Arte Joven 2017 por Lugar Monstruo." },
+                { strong: "Bolsa Iberescena:", text: " Projeto La outra linha (2016)." },
+                { strong: "Subsídios Prodanza:", text: " Concedidos em 2011, 2013, 2016, 2018, 2021 e 2025." },
+                { strong: "Bolsas FNA:", text: " Criação e Investigação (2016, 2017, 2019)." }
+              ],
+              directorTitle: "Experiência como Diretor",
+              directorList: [
+                { year: "2025", title: "Parece ser", sub: "(Centro Cultural Borges)" },
+                { year: "2023 - 2025", title: "No estoy solo", sub: "(FIBA, Curitiba, Bogotá, São Paulo)" },
+                { year: "2019 - 2025", title: "Otra Comunidad", sub: "(FIBA, Bogotá, Teatro de La Ribera)" },
+                { year: "2017 - 2025", title: "Redirigida", sub: "(Arqueologías del Futuro, Rojas Danza, Danza Expandida, FITA-Portugal)" },
+                { year: "2023", title: "ESTOY", sub: "(Centro de Experimentação do Teatro Colón)" },
+                { year: "2022", title: "Soy tu performer", sub: "(Bienal de Performance — Teatro San Martín)" },
+                { year: "2021 - 2022", title: "Como as coisas chegaram aqui?", sub: "(Porto Alegre, FIDCU, FIBA)" },
+                { year: "2018 - 2020", title: "Otra Línea", sub: "(Turnês por Portugal, Brasil, Uruguai)" },
+                { year: "2016 - 2017", title: "Lugar Monstruo", sub: "(FIBA, Bienal de Arte Joven, Festival de Dança Contemporânea de Buenos Aires)" },
+                { year: "2016", title: "El Accidente", sub: "(Tres danzas argentinas — Teatro La Ribera)" },
+                { year: "2015", title: "Perderse en casa", sub: "(Ciclo Montevideo en Danza e Rojas Danza sub30)" },
+                { year: "2015", title: "El fin del mundo não existe", sub: "(Festival Ciudanza)" },
+                { year: "2013", title: "Lugar próprio", sub: "(Obra web transmitida ao vivo)" }
+              ],
+              performerTitle: "Experiência como Performer / Bailarino",
+              performerList: [
+                { year: "2022", title: "Obra del Demonio", sub: "(Dir: Diana Szeimblum — Teatro Cervantes)" },
+                { year: "2015 - 2020", title: "Companhia Re.Al (Lisboa)", sub: "(Dir: João Fiadeiro — Obras internacionais)" },
+                { year: "2010 - 2017", title: "Companhia Luis Garay", sub: "(Giras mundiais, Kyoto Experiment Japão)" },
+                { year: "2008 - 2020", title: "Companhia Vuelve em Julio", sub: "(Giras na Índia, Suíça, Inglaterra, Espanha)" },
+                { year: "2016", title: "Mujeres Enamoradas", sub: "(Dir: Pablo Rotemberg — Espacio Callejón)" }
+              ],
+              managementTitle: "Gestão e Docência",
+              managementText: "Docente de Dança na UNSAM. Gestor de Dança em Tecnópolis (2021-2022). Fundador do Festival Danzafuera (2013-2016). Oficinas ministradas no Lincoln Center (NY), INAE (Uruguai), Corpos Poéticos (Brasil).",
+              publicationsTitle: "Publicações",
+              publicationsList: [
+                '"Tecnologías del encuentro" (BP.21)',
+                '"Un lançamento hacia el abismo" (Club Hem)',
+                '"Cuerpo y Tecnologia no Teatro" (INT)'
+              ]
+            },
+            generalPressTitle: "Imprensa e Entrevistas",
+            generalPress: [
+              { title: "COMIENZO EN EL STREAMING - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/ivan-haidar-comenzo-su-carrera-haciendo-streaming-nid2349191/" },
+              { title: "CUANDO LA VIDA RESULTA INCONCEBIBLE SIN LA DANZA - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/cuando-la-vida-resulta-inconcebible-sin-la-danza-nid1939401/" },
+              { title: "UN ARTISTA PLATENSE QUE LEVANTA VUELO - DIARIO HOY", url: "https://diariohoy.net/espectaculos/ivan-haidar-un-artista-platense-que-levanta-vuelo-111114" },
+              { title: "IVAN HAIDAR, EL QUE HACE TODO - CLARÍN", url: "https://www.clarin.com/ediciones-anteriores/ivan-haidar-hace_0_S1QfWbPRaKg.html" },
+              { title: "EN DANZA NO HAY COMO NO SER TU PROPIO GESTOR - EL DESTAPE", url: "https://www.eldestapeweb.com/espectaculos/argentina/ivan-haidar-en-danza-no-hay-como-no-ser-tu-propio-gestor--202381414590" },
+              { title: "DE LA TRANSGRESIÓN AL ANHELO DEL CUERPO ÚNICO - LA NACIÓN", url: "https://www.lanacion.com.ar/espectaculos/danza/de-la-transgresion-al-anhelo-del-cuerpo-unico-segun-ivan-haidar-nid2302742/" }
+            ],
+            ui: {
+              back: "Volver",
+              festivals: "Festivais & Circulação",
+              reviews: "Críticas & Imprensa",
+              viewProject: "Aprofundar Obra",
+              close: "Fechar",
+              playingTeaser: "Iniciando reprodução de projeção...",
+            },
+            form: {
+              title: "Estreitar Contato",
+              subtitle: "Deixe uma mensagem para o Iván ou inscreva-se para receber informações sobre os próximos laboratórios e apresentações.",
+              name: "Nome",
+              email: "E-mail",
+              personalEmail: "E-mail Pessoal",
+              agencyEmail: "E-mail Agência (La Infinita)",
+              message: "Sua Mensagem",
+              subscribe: "Quero me inscrever para receber informações.",
+              btnSend: "Enviar e Inscrever",
+              sending: "Processando envio...",
+              successTitle: "Mensagem Enviada",
+              successDesc: "Sua mensagem e inscrição foram processadas para ivanhaidar@gmail.com. Obrigado por se conectar!",
+              placeholderName: "Seu nome",
+              placeholderEmail: "email@exemplo.com",
+              placeholderMessage: "Escreva sua mensagem aqui...",
+              agencyLabel: "Agência & Representação"
+            }
+          }
+        };
+
+        const projectImages = {
+          "no-estoy-solo": "3.jpeg",
+          "parece-ser": "2.jpeg",
+          "otra-comunidad": "4.jpeg",
+          "como-llegaron": "5.jpeg",
+          "redirigida": "6.jpeg"
+        };
+        
+        // Enlaces integrados de Google Drive modo Preview (Iframe)
+        const projectVideos = {
+          "no-estoy-solo": "https://drive.google.com/file/d/11EgiO1_thnpVQ5XmMnSY1f7ZPnQQZ_lE/preview",
+          "parece-ser": "https://drive.google.com/file/d/1CAvMi0BVm9tQQkCYF7rXRybkV5CAId5i/preview",
+          "otra-comunidad": "https://drive.google.com/file/d/1Dht449HDoT7lI8Nbo8hXEksDCRmd_8BJ/preview",
+          "como-llegaron": "https://drive.google.com/file/d/1_J9dtWk9xKFB7lNt9e6o32Gl9EmSXWMd/preview",
+          "redirigida": "https://drive.google.com/file/d/1m-vBvn9Q4LUMR0rvZkDmA8A6VWhLN9K2/preview"
+        };
+
+        const heroImage = "1.jpeg";
+        const labImage = "9.jpeg"; 
+        const practicaImage = "7.jpeg";
+        const agencyLogo = "8.png";
+        
+        // Reel Video (Preview format para Iframe)
+        const reelVideo = "https://drive.google.com/file/d/1ctATYuQqJ2nQLrsm7vQA5RcE1IwnePsH/preview";
+
+        // Array de Haikus usando los IDs proporcionados
+        // url: para el thumbnail de background usando uc?export=download
+        // previewUrl: para el modal iframe en la acción de simular (clic)
+        const haikusData = [
+          { id: 1, title: { es: 'El beso', en: 'The Kiss', pt: 'O Beijo' }, idDrive: '1oz3P6nYbUBBTrr0o57vshJUWyGC3yYVS', x: 18, y: 22 },
+          { id: 2, title: { es: 'El lavadero', en: 'The Laundry Room', pt: 'A Lavanderia' }, idDrive: '1A1mvNDNZBJ9Kh5lZIXbfXgqsU2hpBV9n', x: 38, y: 15 },
+          { id: 3, title: { es: 'El suelo', en: 'The Floor', pt: 'O Chão' }, idDrive: '1glntzTZbsBumbm4a_YYtFPtvybWBxybT', x: 55, y: 28 },
+          { id: 4, title: { es: 'La pared', en: 'The Wall', pt: 'A Parede' }, idDrive: '1PdUj7maQ7_mglbybulmkMjqwvL-zI9DD', x: 78, y: 18 },
+          { id: 5, title: { es: 'Las asociaciones', en: 'Associations', pt: 'As Associações' }, idDrive: '1p44mEaaLg7u2Ap1LWyljSQlgE0Hgeo6p', x: 84, y: 48 },
+          { id: 6, title: { es: 'Suspensión', en: 'Suspension', pt: 'Suspensão' }, idDrive: '1IatqAx9vmybASgUBV3z3rFsUJGZw74wp', x: 76, y: 78 },
+          { id: 7, title: { es: 'La ventana', en: 'The Window', pt: 'A Janela' }, idDrive: '1F0XBTxWQwY8-epZYGR4RgPcZqG0f-S_w', x: 52, y: 82 },
+          { id: 8, title: { es: 'La remera', en: 'The T-Shirt', pt: 'A Camiseta' }, idDrive: '1d1FhE8iEhNMtzBHqZggsi4WGwQmH6UfU', x: 28, y: 76 },
+          { id: 9, title: { es: 'En el sofá', en: 'On the Couch', pt: 'No Sofá' }, idDrive: '15Z0E6YsXXpduvGkxjFE5hCc-0JLKTx2M', x: 22, y: 48 },
+          { id: 10, title: { es: 'La espalda', en: 'The Back', pt: 'As Costas' }, idDrive: '1mhbfeT1DV4WNnIWC7xvZb0NLRpRTl0jN', x: 48, y: 52 },
+          { id: 11, title: { es: 'La cocina', en: 'The Kitchen', pt: 'A Cozinha' }, idDrive: '1tUzH0XafIFhaf-iJLD_6I-WffCvOgCNy', x: 11, y: 68 },
+          { id: 12, title: { es: 'El patio', en: 'The Patio', pt: 'O Pátio' }, idDrive: '1xH_9JJPOh0-cN89JzRLPnMQDytu06tHO', x: 31, y: 35 },
+          { id: 13, title: { es: 'El salto', en: 'The Jump', pt: 'O Salto' }, idDrive: '1sD4hGbtOPL2yEwq9l7NZDBmFmdkbCi_6', x: 41, y: 72 },
+          { id: 14, title: { es: 'El tiempo', en: 'Time', pt: 'O Tempo' }, idDrive: '1aD5U60GAdvP0Va5gYijfU_lawtYi2zbh', x: 62, y: 12 },
+          { id: 15, title: { es: 'El ventilador', en: 'The Fan', pt: 'O Ventilador' }, idDrive: '1IbfqAdoollpDE35Q_ji47iKX2PN2cjgU', x: 68, y: 42 },
+          { id: 16, title: { es: 'La hamaca', en: 'The Hammock', pt: 'A Rede' }, idDrive: '1nrSObGxD4NO-XNWoBALBrGYS3FSZh_TO', x: 92, y: 30 },
+          { id: 17, title: { es: 'La cita', en: 'The Date', pt: 'O Encontro' }, idDrive: '1TsOyoBqDlVLP6V3GKGtxVRfUq25NVLnV', x: 91, y: 68 },
+          { id: 18, title: { es: 'El aire', en: 'The Air', pt: 'O Ar' }, idDrive: '1mxEVWqI7v3CveGM6ZCoQ5PckrnEl1PUt', x: 64, y: 65 },
+          { id: 19, title: { es: 'El viento', en: 'The Wind', pt: 'O Vento' }, idDrive: '1-U2TTafvWPr3nm8py4VISPcD8axbiVpG', x: 15, y: 90 }
+        ].map(h => ({
+          ...h,
+          previewUrl: `https://drive.google.com/file/d/${h.idDrive}/preview`
+        }));
+
+        const haikuConnections = [
+          [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [9, 1],
+          [9, 10], [10, 3], [10, 7], [2, 10], [5, 3], [8, 10], [1, 10],
+          [1, 11], [11, 8], [11, 9], [12, 2], [12, 9], [12, 10], [13, 10], [13, 7], [13, 8], 
+          [14, 2], [14, 3], [14, 4], [15, 3], [15, 4], [15, 5], [15, 10], [16, 4], [16, 5], 
+          [17, 5], [17, 6], [17, 15], [18, 6], [18, 7], [18, 13], [18, 15],
+          [19, 11], [19, 8], [19, 9] // Conexiones para el nodo 19
+        ];
+
+        function App() {
+          const [lang, setLang] = useState('es');
+          const [activeTab, setActiveTab] = useState('works');
+          const [selectedProject, setSelectedProject] = useState(null);
+          const [statementStage, setStatementStage] = useState(1);
+          const [toastMessage, setToastMessage] = useState('');
+          const [simulatedMedia, setSimulatedMedia] = useState(null);
+          const [hoveredNode, setHoveredNode] = useState(null);
+          const [showBio, setShowBio] = useState(false);
+
+          const [formData, setFormData] = useState({ Nombre: '', Email: '', Mensaje: '', subscribe: true });
+          const [formStatus, setFormStatus] = useState('idle');
+
+          const [heroParallax, setHeroParallax] = useState({ transform: 'scale(1.06) translate(0px, 0px)', transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)' });
+          const [labParallax, setLabParallax] = useState({ transform: 'scale(1.06) translate(0px, 0px)', transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)' });
+          const [practicaParallax, setPracticaParallax] = useState({ transform: 'scale(1.06) translate(0px, 0px)', transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)' });
+
+          const canvasRef = useRef(null);
+          const text = contentData[lang];
+
+          const handleHeroMouseMove = (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const xPercent = ((e.clientX - rect.left) / rect.width - 0.5);
+            const yPercent = ((e.clientY - rect.top) / rect.height - 0.5);
+            setHeroParallax({ transform: `scale(1.06) translate(${-xPercent * 3.5}%, ${-yPercent * 3.5}%)`, transition: 'transform 0.1s cubic-bezier(0.25, 1, 0.5, 1)' });
+          };
+          const handleHeroMouseLeave = () => setHeroParallax({ transform: 'scale(1.06) translate(0px, 0px)', transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)' });
+
+          const handleLabMouseMove = (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const xPercent = ((e.clientX - rect.left) / rect.width - 0.5);
+            const yPercent = ((e.clientY - rect.top) / rect.height - 0.5);
+            setLabParallax({ transform: `scale(1.06) translate(${-xPercent * 3.0}%, ${-yPercent * 3.0}%)`, transition: 'transform 0.1s cubic-bezier(0.25, 1, 0.5, 1)' });
+          };
+          const handleLabMouseLeave = () => setLabParallax({ transform: 'scale(1.06) translate(0px, 0px)', transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)' });
+
+          const handlePracticaMouseMove = (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const xPercent = ((e.clientX - rect.left) / rect.width - 0.5);
+            const yPercent = ((e.clientY - rect.top) / rect.height - 0.5);
+            setPracticaParallax({ transform: `scale(1.06) translate(${-xPercent * 3.0}%, ${-yPercent * 3.0}%)`, transition: 'transform 0.1s cubic-bezier(0.25, 1, 0.5, 1)' });
+          };
+          const handlePracticaMouseLeave = () => setPracticaParallax({ transform: 'scale(1.06) translate(0px, 0px)', transition: 'transform 0.6s cubic-bezier(0.25, 1, 0.5, 1)' });
+
+          useEffect(() => {
+            const canvas = canvasRef.current;
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            let animationFrameId;
+            let width = (canvas.width = window.innerWidth);
+            let height = (canvas.height = window.innerHeight);
+
+            const handleResize = () => { width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; };
+            window.addEventListener('resize', handleResize);
+
+            let ambientNodes = [];
+            let lineSegments = []; 
+            let boundaryNodes = []; 
+
+            for (let i = 0; i < 30; i++) {
+              ambientNodes.push({ x: Math.random() * width, y: Math.random() * height, vx: (Math.random() - 0.5) * 0.2, vy: (Math.random() - 0.5) * 0.2, radius: Math.random() * 1.2 + 0.4, alpha: Math.random() * 0.35 + 0.1 });
+            }
+
+            let lastX = 0, lastY = 0, lastAngle = null, lastNodePlacedTime = 0;
+
+            const handleMovement = (clientX, clientY) => {
+              const now = Date.now();
+              if (lineSegments.length > 0) {
+                const lastPt = lineSegments[lineSegments.length - 1];
+                const dx = clientX - lastPt.x; const dy = clientY - lastPt.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist > 8) {
+                  const angle = Math.atan2(dy, dx);
+                  lineSegments.push({ x: clientX, y: clientY, life: 140, maxLife: 140 });
+                  if (lastAngle !== null) {
+                    let angleDiff = angle - lastAngle;
+                    while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+                    while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+                    const absDiff = Math.abs(angleDiff);
+                    const isSignificantTurn = absDiff > 0.45 && absDiff < 2.8;
+                    if (isSignificantTurn && (now - lastNodePlacedTime) > 150) {
+                      let tooClose = false;
+                      if (boundaryNodes.length > 0) {
+                        const lastNode = boundaryNodes[boundaryNodes.length - 1];
+                        if (Math.sqrt((clientX - lastNode.x)**2 + (clientY - lastNode.y)**2) < 35) tooClose = true;
+                      }
+                      if (!tooClose) {
+                        boundaryNodes.push({ x: clientX, y: clientY, radius: 3.5, alpha: 1.0, life: 350, maxLife: 350, pulseScale: 1.0 });
+                        lastNodePlacedTime = now;
+                      }
+                    }
+                  }
+                  lastAngle = angle;
+                }
+              } else {
+                lineSegments.push({ x: clientX, y: clientY, life: 140, maxLife: 140 });
+                boundaryNodes.push({ x: clientX, y: clientY, radius: 4.0, alpha: 1.0, life: 350, maxLife: 350, pulseScale: 1.2 });
+                lastAngle = null; lastNodePlacedTime = now;
+              }
+            };
+
+            const onMouseMove = (e) => handleMovement(e.clientX, e.clientY);
+            const onMouseDown = (e) => { boundaryNodes.push({ x: e.clientX, y: e.clientY, radius: 4.5, alpha: 1.0, life: 400, maxLife: 400, pulseScale: 1.5 }); handleMovement(e.clientX, e.clientY); };
+            const onTouchMove = (e) => { if (e.touches.length > 0) handleMovement(e.touches[0].clientX, e.touches[0].clientY); };
+            const onTouchStart = (e) => { if (e.touches.length > 0) { boundaryNodes.push({ x: e.touches[0].clientX, y: e.touches[0].clientY, radius: 4.5, alpha: 1.0, life: 400, maxLife: 400, pulseScale: 1.5 }); handleMovement(e.touches[0].clientX, e.touches[0].clientY); } };
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mousedown', onMouseDown);
+            window.addEventListener('touchmove', onTouchMove, { passive: true });
+            window.addEventListener('touchstart', onTouchStart, { passive: true });
+
+            const draw = () => {
+              ctx.clearRect(0, 0, width, height);
+              ctx.strokeStyle = 'rgba(20, 184, 166, 0.012)'; ctx.lineWidth = 1;
+              for (let x = 0; x < width; x += 100) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+              for (let y = 0; y < height; y += 100) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+
+              ambientNodes.forEach(n => { ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.fillStyle = `rgba(14, 165, 233, ${n.alpha})`; ctx.fill(); });
+
+              lineSegments = lineSegments.filter(s => { s.life--; return s.life > 0; });
+              if (lineSegments.length > 1) {
+                ctx.beginPath(); ctx.moveTo(lineSegments[0].x, lineSegments[0].y);
+                for (let i = 1; i < lineSegments.length; i++) ctx.lineTo(lineSegments[i].x, lineSegments[i].y);
+                ctx.strokeStyle = `rgba(20, 184, 166, ${Math.min(lineSegments[lineSegments.length - 1].life / 140, 0.35)})`; ctx.lineWidth = 1.2; ctx.stroke();
+              }
+
+              boundaryNodes = boundaryNodes.filter(b => { b.life--; b.alpha = b.life / b.maxLife; return b.life > 0; });
+              for (let i = 0; i < boundaryNodes.length; i++) {
+                for (let j = i + 1; j < boundaryNodes.length; j++) {
+                  const dist = Math.sqrt((boundaryNodes[i].x - boundaryNodes[j].x)**2 + (boundaryNodes[i].y - boundaryNodes[j].y)**2);
+                  if (dist < 140) {
+                    ctx.beginPath(); ctx.moveTo(boundaryNodes[i].x, boundaryNodes[i].y); ctx.lineTo(boundaryNodes[j].x, boundaryNodes[j].y);
+                    ctx.strokeStyle = `rgba(45, 212, 191, ${(1 - (dist / 140)) * Math.min(boundaryNodes[i].alpha, boundaryNodes[j].alpha) * 0.28})`; ctx.lineWidth = 0.8; ctx.stroke();
+                  }
+                }
+              }
+
+              boundaryNodes.forEach(b => {
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2); ctx.fillStyle = `rgba(45, 212, 191, ${b.alpha})`; ctx.fill();
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.radius * (1.8 + (1 - b.alpha) * b.pulseScale * 2.5), 0, Math.PI * 2); ctx.strokeStyle = `rgba(20, 184, 166, ${b.alpha * 0.35})`; ctx.lineWidth = 0.7; ctx.stroke();
+              });
+
+              animationFrameId = requestAnimationFrame(draw);
+            };
+            draw();
+
+            return () => {
+              window.removeEventListener('resize', handleResize); window.removeEventListener('mousemove', onMouseMove);
+              window.removeEventListener('mousedown', onMouseDown); window.removeEventListener('touchmove', onTouchMove);
+              window.removeEventListener('touchstart', onTouchStart); cancelAnimationFrame(animationFrameId);
+            };
+          }, []);
+
+          const showToast = (message) => {
+            setToastMessage(message);
+            setTimeout(() => setToastMessage(''), 4000);
+          };
+
+          const handleSimulateAction = (type, title, url = null) => {
+            if (type === 'teaser') {
+              setSimulatedMedia({ type: 'video', title, url: url || reelVideo });
+              showToast(text.ui.playingTeaser);
+            } else {
+              setSimulatedMedia({ type: 'article', title });
+              showToast(title);
+            }
+            setTimeout(() => {
+              document.getElementById('media-player')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+          };
+
+          const handleInputChange = (e) => {
+            const { name, value, type, checked } = e.target;
+            setFormData(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
+          };
+
+          const handleFormspreeSubmit = async (e) => {
+            e.preventDefault();
+            setFormStatus('sending');
+            const submissionData = { Nombre: formData.Nombre, Email: formData.Email, Mensaje: formData.Mensaje, Suscripcion_Activa: formData.subscribe ? 'SÍ' : 'NO' };
+            try {
+              const response = await fetch("https://formspree.io/f/mqejppoe", { method: "POST", headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(submissionData) });
+              if (response.ok) { setFormStatus('success'); showToast(text.form.successTitle); } else { setFormStatus('idle'); showToast('Hubo un problema con los servidores de envío.'); }
+            } catch (error) { setFormStatus('idle'); showToast('Error de conexión al enviar el formulario.'); }
+          };
+
+          return (
+            <div className="relative min-h-screen">
+              <canvas ref={canvasRef} className="fixed top-0 left-0 w-full h-full pointer-events-none z-0" />
+
+              <header className="sticky top-0 z-40 bg-neutral-950/80 backdrop-blur-md border-b border-neutral-900 px-4 py-3 md:px-8">
+                <div className="max-w-7xl mx-auto flex justify-between items-center">
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <span className="h-2.5 w-2.5 rounded-full bg-teal-500 absolute -top-0.5 -left-0.5 animate-ping" />
+                      <span className="h-2 w-2 rounded-full bg-teal-500 block" />
+                    </div>
+                    <div>
+                      <h1 className="text-lg md:text-xl font-mono font-semibold tracking-wider text-neutral-200">IVÁN HAIDAR</h1>
+                      <p className="text-[10px] md:text-xs text-neutral-400 font-mono tracking-tight hidden sm:block">{text.hero.subtitle}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex bg-neutral-900 border border-neutral-800 rounded-md p-1 text-xs font-mono">
+                    {['en', 'es', 'pt'].map((l) => (
+                      <button key={l} onClick={() => setLang(l)} className={`px-2.5 py-1 rounded transition-all uppercase ${lang === l ? 'bg-teal-500/20 text-teal-400 font-bold border border-teal-500/30' : 'text-neutral-400 hover:text-white'}`}>{l}</button>
+                    ))}
+                  </div>
+                </div>
+              </header>
+
+              <main className="relative z-10 max-w-7xl mx-auto px-4 py-8 md:px-8 md:py-16 flex flex-col gap-12 md:gap-24">
+                
+                {toastMessage && (
+                  <div className="fixed bottom-6 right-6 z-50 bg-neutral-900 border border-teal-500/40 text-teal-300 px-4 py-3 rounded shadow-2xl flex items-center gap-3 text-xs md:text-sm animate-fade-in-up">
+                    <ActivityIcon /> <span>{toastMessage}</span>
+                  </div>
+                )}
+
+                <section className="relative flex flex-col md:flex-row items-center gap-10 md:gap-16 pt-6 min-h-[60vh] justify-between">
+                  <div className="flex flex-col gap-6 text-center md:text-left flex-1 order-2 md:order-1">
+                    <span className="text-teal-400 text-xs tracking-[0.2em] font-mono uppercase bg-teal-950/40 border border-teal-900 px-3 py-1.5 rounded-full w-max mx-auto md:mx-0">PORTFOLIO DIGITAL</span>
+                    <h2 className="text-5xl sm:text-7xl md:text-8xl font-light tracking-tighter text-neutral-100 leading-none">
+                      Iván <span className="font-serif italic text-teal-300 block sm:inline">Haidar</span>
+                    </h2>
+                    <p className="text-lg md:text-2xl text-neutral-400 leading-relaxed font-light max-w-xl">{text.hero.tagline}</p>
+                    <div className="flex flex-wrap justify-center md:justify-start gap-4 mt-4">
+                      <button onClick={() => document.getElementById('tabs-section')?.scrollIntoView({ behavior: 'smooth' })} className="px-6 py-3.5 bg-teal-600 hover:bg-teal-500 text-neutral-950 font-mono text-sm font-semibold rounded transition flex items-center gap-2 shadow-lg hover:scale-105">
+                        {text.hero.explore} <ArrowRightIcon />
+                      </button>
+                      <button onClick={() => handleSimulateAction('teaser', 'Iván Haidar - Reel Artístico')} className="px-6 py-3.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-neutral-200 hover:text-white font-mono text-sm rounded transition hover:scale-105">
+                        {text.links.reel}
+                      </button>
+                    </div>
+                  </div>
+                  
+                  <div className="w-full md:w-5/12 flex justify-center order-1 md:order-2">
+                    <div className="relative w-full max-w-[340px] aspect-[3/4] md:h-[520px] rounded-2xl animate-ethereal z-10">
+                      <div 
+                        onMouseMove={handleHeroMouseMove} onMouseLeave={handleHeroMouseLeave} onTouchMove={handleHeroMouseMove} onTouchEnd={handleHeroMouseLeave}
+                        className="w-full h-full overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-950/40 shadow-2xl relative group cursor-pointer"
+                      >
+                        <div className="absolute top-0 left-0 w-full h-[1.5px] bg-teal-400/50 shadow-[0_0_12px_rgba(20,184,166,0.6)] animate-scan z-20 pointer-events-none" />
+                        <img src={heroImage} alt="Iván Haidar" style={heroParallax} className="w-full h-full object-cover grayscale transition-all duration-700 ease-out group-hover:grayscale-0 group-hover:opacity-100" onError={(e) => e.target.style.display = 'none'} />
+                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950 via-neutral-950/20 to-transparent opacity-95 group-hover:opacity-30 transition-opacity duration-700 pointer-events-none" />
+                      </div>
+                    </div>
+                  </div>
+                </section>
+
+                {simulatedMedia && (
+                  <section id="media-player" className="bg-neutral-900 border border-neutral-800 rounded-lg p-3 md:p-6 max-w-5xl mx-auto w-full flex flex-col gap-4 animate-fade-in scroll-mt-24 shadow-2xl">
+                    <div className="flex justify-between items-center border-b border-neutral-800 pb-3">
+                      <span className="text-xs font-mono uppercase tracking-wider text-neutral-400">PROJECTION SCREEN</span>
+                      <button onClick={() => setSimulatedMedia(null)} className="text-neutral-400 hover:text-teal-400 transition bg-neutral-950 p-2 rounded-full border border-neutral-800"><XIcon /></button>
+                    </div>
+                    <div className="bg-neutral-950 aspect-video rounded-lg border border-neutral-800 flex items-center justify-center overflow-hidden">
+                      {simulatedMedia.type === 'video' ? (
+                        simulatedMedia.url.includes('/preview') ? (
+                          <iframe 
+                            src={simulatedMedia.url} 
+                            className="w-full h-full bg-black border-0" 
+                            allow="autoplay" 
+                            allowFullScreen
+                          ></iframe>
+                        ) : (
+                          <video src={simulatedMedia.url} controls autoPlay className="w-full h-full bg-black" />
+                        )
+                      ) : (
+                        <div className="p-8 text-center max-w-xl">
+                          <h4 className="text-xl font-serif text-neutral-200 mb-4">"{simulatedMedia.title}"</h4>
+                          <p className="text-xs text-neutral-400 leading-relaxed font-light">«...La propuesta de Iván Haidar rompe la linealidad temporal del cuerpo escénico...»</p>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                <section className="bg-neutral-900/60 border border-neutral-900 rounded-xl overflow-hidden shadow-2xl">
+                  <div className="p-6 border-b border-neutral-900 flex justify-between items-center">
+                    <h3 className="text-lg font-mono text-teal-400 uppercase tracking-widest">{text.statement.title}</h3>
+                    {statementStage > 1 && <button onClick={() => setStatementStage(1)} className="text-[10px] font-mono text-neutral-500 hover:text-teal-400">[ REINICIAR ]</button>}
+                  </div>
+                  <div className="p-6 md:p-12 min-h-[320px] flex items-center justify-center">
+                    {statementStage === 1 && (
+                      <div className="flex flex-col items-center gap-6 text-center animate-fade-in">
+                        <p className="text-xl md:text-2xl text-neutral-300 font-light max-w-2xl">{text.statement.stage1}</p>
+                        <button onClick={() => setStatementStage(2)} className="px-6 py-2.5 bg-neutral-800 text-teal-300 font-mono text-xs uppercase tracking-wider rounded-full flex items-center gap-2">{text.statement.btnNext} <ArrowRightIcon /></button>
+                      </div>
+                    )}
+                    {statementStage === 2 && (
+                      <div className="flex flex-col items-center gap-6 text-center animate-fade-in">
+                        <blockquote className="text-base md:text-xl text-neutral-400 font-serif italic max-w-3xl">"{text.statement.stage2}"</blockquote>
+                        <button onClick={() => setStatementStage(3)} className="px-6 py-2.5 bg-teal-900/40 text-teal-300 font-mono text-xs uppercase tracking-wider rounded-full flex items-center gap-2">{text.statement.btnNext} <ArrowRightIcon /></button>
+                      </div>
+                    )}
+                    {statementStage === 3 && (
+                      <div className="flex flex-col items-center gap-6 text-center animate-fade-in">
+                        <p className="text-base md:text-xl text-neutral-200 font-light max-w-3xl">{text.statement.stage3}</p>
+                        <button onClick={() => handleSimulateAction('teaser', 'Iván Haidar - Reel Artístico', reelVideo)} className="px-6 py-3 bg-teal-600 text-neutral-950 font-mono text-xs font-bold uppercase rounded-full flex items-center gap-2"><VideoIcon /> {text.statement.btnReel}</button>
+                      </div>
+                    )}
+                  </div>
+                </section>
+
+                <div id="tabs-section" className="flex border-b border-neutral-900 justify-center md:justify-start gap-6 font-mono text-sm overflow-x-auto hide-scrollbar">
+                  {['works', 'bio', 'haikus', 'labs', 'practica', 'contact'].map((tab) => (
+                    <button key={tab} onClick={() => setActiveTab(tab)} className={`pb-4 px-2 uppercase tracking-wider relative ${activeTab === tab ? 'text-teal-400 font-bold' : 'text-neutral-500'}`}>
+                      {text.sections[tab]} {activeTab === tab && <span className="absolute bottom-0 left-0 w-full h-[2px] bg-teal-400" />}
+                    </button>
+                  ))}
+                </div>
+
+                {activeTab === 'works' && (
+                  <section className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+                    {text.projects.map((proj) => (
+                      <div key={proj.id} className="bg-neutral-900/40 border border-neutral-900 rounded-xl overflow-hidden flex flex-col justify-between group">
+                        <div className="h-48 bg-neutral-950 relative overflow-hidden">
+                          <img src={projectImages[proj.id]} alt={proj.title} className="w-full h-full object-cover opacity-70 group-hover:scale-105 transition-all duration-500" onError={(e) => e.target.style.display='none'} />
+                        </div>
+                        <div className="p-6 flex flex-col justify-between flex-grow gap-4">
+                          <div>
+                            <h4 className="text-xl font-light text-neutral-100 group-hover:text-teal-300 transition-colors">{proj.title}</h4>
+                            <p className="text-xs text-neutral-400 font-light mt-2 line-clamp-3 leading-relaxed">{proj.description}</p>
+                          </div>
+                          <div className="flex justify-between items-center pt-4 border-t border-neutral-900">
+                            <button onClick={() => setSelectedProject(proj)} className="text-xs font-mono text-neutral-400 flex items-center gap-1 hover:text-teal-400">{text.ui.viewProject} <ArrowRightIcon /></button>
+                            {proj.hasTeaser && <button onClick={() => handleSimulateAction('teaser', proj.title, projectVideos[proj.id])} className="text-neutral-500 hover:text-white p-1"><VideoIcon /></button>}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </section>
+                )}
+
+                {activeTab === 'bio' && (
+                  <div className="bg-neutral-900/30 border border-neutral-900 rounded-xl p-6 md:p-10 flex flex-col gap-10 animate-fade-in">
+                    <div className="border-b border-neutral-800 pb-6">
+                      <span className="text-teal-400 font-mono text-xs tracking-widest uppercase">{text.bioContent.trajectoryLabel}</span>
+                      <h3 className="text-4xl md:text-5xl font-light text-neutral-100 mt-2 font-serif">Iván <span className="italic text-teal-300">Haidar</span></h3>
+                      <p className="text-sm text-teal-400/80 font-mono mt-1">{text.bioContent.creatorLabel}</p>
+                    </div>
+
+                    <div className="grid lg:grid-cols-12 gap-8 md:gap-12">
+                      <div className="lg:col-span-5 flex flex-col gap-8">
+                        <div className="flex flex-col gap-3">
+                          <h5 className="text-xs font-mono text-teal-400 uppercase tracking-widest border-b border-neutral-800/60 pb-1.5">{text.bioContent.profileTitle}</h5>
+                          <p className="text-sm text-neutral-300 font-light leading-relaxed text-justify">{text.bioContent.profileText}</p>
+                        </div>
+
+                        <div className="flex flex-col gap-3">
+                          <h5 className="text-xs font-mono text-teal-400 uppercase tracking-widest border-b border-neutral-800/60 pb-1.5">{text.bioContent.academicTitle}</h5>
+                          <ul className="flex flex-col gap-3 text-sm text-neutral-300 font-light">
+                            {text.bioContent.academicList.map((item, i) => (
+                              <li key={i}><strong className="font-medium text-neutral-200">{item.title}</strong><br/><span className="text-neutral-500 text-xs">{item.sub}</span></li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="flex flex-col gap-3">
+                          <h5 className="text-xs font-mono text-teal-400 uppercase tracking-widest border-b border-neutral-800/60 pb-1.5">{text.bioContent.awardsTitle}</h5>
+                          <ul className="flex flex-col gap-2 text-xs text-neutral-300 font-light list-disc list-inside leading-relaxed text-left">
+                            {text.bioContent.awardsList.map((item, i) => (
+                              <li key={i}><strong className="text-neutral-200">{item.strong}</strong>{item.text}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+
+                      <div className="lg:col-span-7 flex flex-col gap-8">
+                        <div className="flex flex-col gap-3">
+                          <h5 className="text-xs font-mono text-teal-400 uppercase tracking-widest border-b border-neutral-800/60 pb-1.5">{text.bioContent.directorTitle}</h5>
+                          <div className="flex flex-col gap-3">
+                            {text.bioContent.directorList.map((item, i) => (
+                              <div key={i} className="text-sm"><span className="font-mono text-teal-400 text-xs">{item.year}</span> — <strong className="font-medium text-neutral-200">{item.title}</strong> <span className="text-neutral-500 text-xs">{item.sub}</span></div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="flex flex-col gap-3">
+                          <h5 className="text-xs font-mono text-teal-400 uppercase tracking-widest border-b border-neutral-800/60 pb-1.5">{text.bioContent.performerTitle}</h5>
+                          <div className="flex flex-col gap-3 text-sm text-neutral-300 font-light">
+                            {text.bioContent.performerList.map((item, i) => (
+                              <div key={i}><span className="font-mono text-teal-400 text-xs">{item.year}</span> — <strong className="font-medium text-neutral-200">{item.title}</strong> <span className="text-neutral-500 text-xs">{item.sub}</span></div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid sm:grid-cols-2 gap-6">
+                          <div className="flex flex-col gap-3">
+                            <h5 className="text-xs font-mono text-teal-400 uppercase tracking-widest border-b border-neutral-800/60 pb-1.5">{text.bioContent.managementTitle}</h5>
+                            <p className="text-xs text-neutral-300 font-light leading-relaxed">{text.bioContent.managementText}</p>
+                          </div>
+                          <div className="flex flex-col gap-3">
+                            <h5 className="text-xs font-mono text-teal-400 uppercase tracking-widest border-b border-neutral-800/60 pb-1.5">{text.bioContent.publicationsTitle}</h5>
+                            <ul className="text-xs text-neutral-300 font-light flex flex-col gap-1 list-disc list-inside">
+                              {text.bioContent.publicationsList.map((item, i) => (
+                                <li key={i}>{item}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="border-t border-neutral-800 pt-8 flex flex-col gap-4">
+                      <h4 className="text-sm font-mono text-teal-400 uppercase tracking-wider">{text.generalPressTitle}</h4>
+                      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {text.generalPress.map((p, i) => (
+                          <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" className="text-xs bg-neutral-950/60 hover:bg-neutral-900 border border-neutral-900 hover:border-neutral-800 p-3.5 rounded-lg flex justify-between items-center text-neutral-300 hover:text-teal-400 transition-all duration-300 group">
+                            <span className="truncate pr-2 font-mono">{p.title}</span>
+                            <ExternalLinkIcon className="text-neutral-600 group-hover:text-teal-400 shrink-0 transition-colors" />
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'haikus' && (
+                  <section className="bg-neutral-900/40 border border-neutral-900 rounded-xl p-6 md:p-10 flex flex-col gap-8 animate-fade-in">
+                    <div className="max-w-2xl">
+                      <span className="text-teal-400 font-mono text-xs tracking-widest uppercase">{text.haikus.subtitle}</span>
+                      <h4 className="text-3xl font-serif italic text-neutral-100 mt-1">{text.haikus.title}</h4>
+                      <p className="text-neutral-400 text-sm font-light mt-2">{text.haikus.description}</p>
+                    </div>
+                    <div className="relative w-full h-[500px] bg-neutral-950 border border-neutral-800 rounded-xl overflow-hidden">
+                      <svg className="absolute inset-0 w-full h-full pointer-events-none">
+                        {haikuConnections.map(([id1, id2], idx) => {
+                          const p1 = haikusData.find(h => h.id === id1); const p2 = haikusData.find(h => h.id === id2);
+                          if (!p1 || !p2) return null;
+                          return <line key={idx} x1={`${p1.x}%`} y1={`${p1.y}%`} x2={`${p2.x}%`} y2={`${p2.y}%`} className={hoveredNode===id1||hoveredNode===id2 ? 'stroke-teal-400/40 stroke-[1.5px]' : 'stroke-neutral-900 stroke-[1px]'} />;
+                        })}
+                      </svg>
+                      {haikusData.map((haiku) => (
+                        <button 
+                          key={haiku.id} 
+                          onClick={() => handleSimulateAction('teaser', haiku.title[lang], haiku.previewUrl)} 
+                          onMouseEnter={() => setHoveredNode(haiku.id)} 
+                          onMouseLeave={() => setHoveredNode(null)} 
+                          className="absolute z-10 cursor-pointer outline-none" 
+                          style={{ 
+                            left: `${haiku.x}%`, 
+                            top: `${haiku.y}%`, 
+                            transform: `translate(-50%, -50%) scale(${hoveredNode === haiku.id ? 1.4 : 1})`,
+                            transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)'
+                          }}
+                        >
+                          <span className={`font-serif italic text-sm md:text-base whitespace-nowrap transition-colors duration-300 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)] px-3 py-1 bg-neutral-950/60 backdrop-blur-sm rounded border ${hoveredNode === haiku.id ? 'border-teal-400 text-teal-300' : 'border-neutral-800 text-neutral-300'}`}>
+                            {haiku.title[lang]}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {activeTab === 'labs' && (
+                  <section className="bg-neutral-900/40 border border-neutral-900 rounded-xl p-6 md:p-10 flex flex-col md:flex-row gap-8 items-center justify-between animate-fade-in">
+                    <div className="flex flex-col gap-3 flex-1">
+                      <span className="text-teal-400 font-mono text-xs tracking-widest uppercase">{text.labs.title}</span>
+                      <h4 className="text-3xl font-serif italic text-neutral-100">{text.labs.name}</h4>
+                      <p className="text-neutral-400 text-sm font-light leading-relaxed">{text.labs.description}</p>
+                    </div>
+                    <div className="flex justify-center md:justify-end flex-1 w-full">
+                      <div onMouseMove={handleLabMouseMove} onMouseLeave={handleLabMouseLeave} onTouchMove={handleLabMouseMove} onTouchEnd={handleLabMouseLeave} className="relative rounded-xl overflow-hidden border border-neutral-800 bg-neutral-950 shadow-lg cursor-pointer group h-80 max-w-full w-fit flex items-center justify-center">
+                        <img src={labImage} alt="Laboratorio" style={labParallax} className="h-full w-auto block object-contain opacity-70 grayscale transition-all duration-700 ease-out group-hover:grayscale-0 group-hover:opacity-100" onError={(e) => e.target.style.display='none'} />
+                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/30 to-transparent opacity-100 group-hover:opacity-10 transition-opacity duration-700 pointer-events-none" />
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {activeTab === 'practica' && (
+                  <section className="bg-neutral-900/40 border border-neutral-900 rounded-xl p-6 md:p-10 flex flex-col md:flex-row gap-8 items-center justify-between animate-fade-in">
+                    <div className="flex flex-col gap-4 flex-1">
+                      <span className="text-teal-400 font-mono text-xs tracking-widest uppercase">{text.practica.subtitle}</span>
+                      <h4 className="text-3xl font-serif italic text-neutral-100">{text.practica.title}</h4>
+                      <p className="text-xs text-teal-300 font-mono leading-relaxed">{text.practica.coordination}</p>
+                      <p className="text-neutral-400 text-sm font-light leading-relaxed whitespace-pre-line">{text.practica.description}</p>
+                      <div className="pt-2">
+                        <a href="https://programapractica.com/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-3 bg-teal-600 hover:bg-teal-500 text-neutral-950 font-mono text-xs font-bold uppercase rounded transition-all duration-300 transform hover:scale-105 shadow-md">
+                          {text.practica.visitWeb} <ExternalLinkIcon className="text-neutral-950" />
+                        </a>
+                      </div>
+                    </div>
+                    <div className="flex justify-center md:justify-end flex-1 w-full">
+                      <div onMouseMove={handlePracticaMouseMove} onMouseLeave={handlePracticaMouseLeave} onTouchMove={handlePracticaMouseMove} onTouchEnd={handlePracticaMouseLeave} className="relative rounded-xl overflow-hidden border border-neutral-800 bg-neutral-950 shadow-lg cursor-pointer group h-80 max-w-full w-fit flex items-center justify-center">
+                        <img src={practicaImage} alt="Programa Práctica" style={practicaParallax} className="h-full w-auto block object-contain opacity-70 grayscale transition-all duration-700 ease-out group-hover:grayscale-0 group-hover:opacity-100" onError={(e) => e.target.style.display='none'} />
+                        <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/30 to-transparent opacity-100 group-hover:opacity-10 transition-opacity duration-700 pointer-events-none" />
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {activeTab === 'contact' && (
+                  <section className="grid lg:grid-cols-12 gap-8 items-start animate-fade-in">
+                    <div className="lg:col-span-5 flex flex-col gap-4">
+                      <div className="bg-neutral-950 p-6 border border-neutral-900 rounded-xl flex items-center gap-4">
+                        <div className="p-3 bg-neutral-900 rounded-full text-teal-400 shrink-0"><MailIcon /></div>
+                        <div className="flex flex-col gap-2 w-full">
+                          <div>
+                            <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">{text.form.personalEmail}</p>
+                            <a href="mailto:ivanhaidar@gmail.com" className="text-sm font-light text-neutral-200 hover:text-teal-400 block break-all transition-colors duration-300">ivanhaidar@gmail.com</a>
+                          </div>
+                          <div className="border-t border-neutral-900 pt-2">
+                            <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">{text.form.agencyEmail}</p>
+                            <a href="mailto:lainfinitaagencia@gmail.com" className="text-sm font-light text-neutral-200 hover:text-teal-400 block break-all transition-colors duration-300">lainfinitaagencia@gmail.com</a>
+                          </div>
+                        </div>
+                      </div>
+
+                      <a href="https://www.instagram.com/ivan_haidar/" target="_blank" rel="noopener noreferrer" className="bg-neutral-950 p-6 border border-neutral-900 rounded-xl flex items-center gap-4 group hover:border-neutral-800 transition-all duration-300">
+                        <div className="p-3 bg-neutral-900 rounded-full text-teal-400"><InstagramIcon /></div>
+                        <div>
+                          <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest">Instagram</p>
+                          <p className="text-sm font-light text-neutral-200 group-hover:text-white">@ivan_haidar</p>
+                        </div>
+                      </a>
+
+                      <a href="https://lainfinita.com.ar/" target="_blank" rel="noopener noreferrer" className="bg-neutral-950 p-6 border border-neutral-900 rounded-xl flex items-center gap-4 group hover:border-neutral-800 transition-all duration-300">
+                        <div className="w-12 h-12 bg-neutral-900 rounded-full flex items-center justify-center overflow-hidden shrink-0 border border-neutral-800/80 p-1">
+                          <img src={agencyLogo} alt="La Infinita" className="w-full h-full object-contain filter brightness-100 group-hover:scale-105 transition-transform duration-300" onError={(e) => e.target.style.display='none'} />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest truncate">{text.form.agencyLabel}</p>
+                          <p className="text-sm font-semibold text-neutral-200 group-hover:text-teal-400 transition-colors">La Infinita</p>
+                          <p className="text-xs text-neutral-500 font-mono truncate">lainfinita.com.ar</p>
+                        </div>
+                        <ExternalLinkIcon className="text-neutral-600 group-hover:text-teal-400 shrink-0 transition-colors" />
+                      </a>
+                    </div>
+
+                    <div className="lg:col-span-7 bg-neutral-950 border border-neutral-800 rounded-xl p-6 md:p-8 relative">
+                      <div className="absolute top-0 left-0 w-full h-[1px] bg-teal-500/20 animate-scan" />
+                      {formStatus === 'success' ? (
+                        <div className="text-center py-8 flex flex-col items-center gap-4 animate-fade-in">
+                          <div className="h-12 w-12 bg-teal-950/50 border border-teal-500/30 rounded-full flex items-center justify-center text-teal-400"><CheckIcon /></div>
+                          <h5 className="text-xl font-serif italic">{text.form.successTitle}</h5>
+                          <p className="text-xs text-neutral-400 max-w-sm">{text.form.successDesc}</p>
+                          <button onClick={() => setFormStatus('idle')} className="mt-4 text-xs font-mono text-neutral-500 hover:text-teal-400">[ ENVIAR OTRO ]</button>
+                        </div>
+                      ) : (
+                        <form onSubmit={handleFormspreeSubmit} className="flex flex-col gap-4">
+                          <div className="pb-3 border-b border-neutral-900">
+                            <h5 className="text-md font-mono text-teal-400 uppercase tracking-widest">{text.form.title}</h5>
+                            <p className="text-xs text-neutral-400 mt-1">{text.form.subtitle}</p>
+                          </div>
+                          <div className="grid sm:grid-cols-2 gap-4">
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[10px] font-mono text-neutral-400 uppercase">{text.form.name}</label>
+                              <input type="text" name="Nombre" value={formData.Nombre} onChange={handleInputChange} required placeholder={text.form.placeholderName} className="bg-neutral-900 border border-neutral-800 rounded px-4 py-2 text-sm focus:outline-none focus:border-teal-500/40" />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[10px] font-mono text-neutral-400 uppercase">{text.form.email}</label>
+                              <input type="email" name="Email" value={formData.Email} onChange={handleInputChange} required placeholder={text.form.placeholderEmail} className="bg-neutral-900 border border-neutral-800 rounded px-4 py-2 text-sm focus:outline-none focus:border-teal-500/40" />
+                            </div>
+                          </div>
+                          <div className="flex flex-col gap-1">
+                            <label className="text-[10px] font-mono text-neutral-400 uppercase">{text.form.message}</label>
+                            <textarea name="Mensaje" value={formData.Mensaje} onChange={handleInputChange} required rows="4" placeholder={text.form.placeholderMessage} className="bg-neutral-900 border border-neutral-800 rounded px-4 py-2 text-sm focus:outline-none focus:border-teal-500/40 resize-none" />
+                          </div>
+                          <div className="flex items-center gap-3 py-1">
+                            <input type="checkbox" id="subscribe" name="subscribe" checked={formData.subscribe} onChange={handleInputChange} className="accent-teal-500" />
+                            <label htmlFor="subscribe" className="text-xs text-neutral-400 cursor-pointer">{text.form.subscribe}</label>
+                          </div>
+                          <button type="submit" disabled={formStatus === 'sending'} className="w-full py-2.5 bg-teal-600 hover:bg-teal-500 text-neutral-950 font-mono text-xs font-bold uppercase rounded tracking-wider flex items-center justify-center gap-2">
+                            {formStatus === 'sending' ? <span>{text.form.sending}</span> : <span>{text.form.btnSend}</span>}
+                          </button>
+                        </form>
+                      )}
+                    </div>
+                  </section>
+                )}
+
+                {selectedProject && (
+                  <div className="fixed inset-0 z-50 bg-neutral-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+                    <div className="bg-neutral-900 border border-neutral-800 rounded-xl w-full max-w-2xl max-h-[85vh] overflow-y-auto p-6 md:p-8 flex flex-col gap-6 relative animate-fade-in">
+                      <button onClick={() => setSelectedProject(null)} className="absolute top-4 right-4 bg-neutral-950 border border-neutral-800 p-2 rounded-full text-neutral-400 hover:text-white"><XIcon /></button>
+                      <h3 className="text-2xl md:text-4xl font-light text-neutral-100 border-b border-neutral-800 pb-4 mt-4">{selectedProject.title}</h3>
+                      <p className="text-neutral-300 text-sm leading-relaxed font-light whitespace-pre-line text-justify">{selectedProject.description}</p>
+                      {selectedProject.festivals && selectedProject.festivals.length > 0 && (
+                        <div className="flex flex-col gap-2">
+                          <span className="text-xs font-mono text-teal-400 uppercase tracking-wider flex items-center gap-1"><AwardIcon /> {text.ui.festivals}</span>
+                          <ul className="text-xs text-neutral-400 list-disc list-inside grid sm:grid-cols-2 gap-1">{selectedProject.festivals.map((f, i) => <li key={i}>{f}</li>)}</ul>
+                        </div>
+                      )}
+                      {selectedProject.press && selectedProject.press.length > 0 && (
+                        <div className="flex flex-col gap-2 border-t border-neutral-800 pt-4">
+                          <span className="text-xs font-mono text-teal-400 uppercase tracking-wider">{text.ui.reviews}</span>
+                          <div className="grid sm:grid-cols-2 gap-2">{selectedProject.press.map((p, i) => <a key={i} href={p.url} target="_blank" rel="noopener noreferrer" className="text-xs bg-neutral-950 border border-neutral-800 p-2 rounded flex justify-between items-center text-neutral-300 hover:text-teal-300">{p.title} <ExternalLinkIcon /></a>)}</div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </main>
+
+              <footer className="border-t border-neutral-900 bg-neutral-950 py-12 px-4 text-center md:text-left">
+                <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+                  <h5 className="font-mono text-sm tracking-widest text-neutral-400 uppercase">IVÁN HAIDAR</h5>
+                  <div className="flex gap-4 text-xs font-mono">
+                    <button onClick={() => { setActiveTab('contact'); setTimeout(() => document.getElementById('tabs-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); }} className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded text-neutral-300 hover:text-white transition-all uppercase">{text.sections.contact}</button>
+                    <button onClick={() => { setActiveTab('bio'); setTimeout(() => document.getElementById('tabs-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100); }} className="px-4 py-2 bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 rounded text-neutral-300 hover:text-white transition-all">{text.sections.bio}</button>
+                  </div>
+                </div>
+              </footer>
+            </div>
+          );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
